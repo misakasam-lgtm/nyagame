@@ -70,17 +70,18 @@ function saveBestRecords(records) {
 
 // Shared UI hitboxes (720x1280 logical space)
 const RECTS = {
+  selectHomeBtn: { x: 24, y: 24, w: 96, h: 48 },
   selectMuteBtn: { x: 640, y: 24, w: 56, h: 48 },
-  modeCampaignBtn: { x: 46, y: 586, w: 306, h: 78 },
-  modeEndlessBtn: { x: 368, y: 586, w: 306, h: 78 },
+  modeCampaignBtn: { x: 46, y: 604, w: 306, h: 78 },
+  modeEndlessBtn: { x: 368, y: 604, w: 306, h: 78 },
   skinCards: CHARACTER_SKINS.map((_, idx) => {
     const cardW = 124;
     const gap = 12;
     const totalW = CHARACTER_SKINS.length * cardW + (CHARACTER_SKINS.length - 1) * gap;
     const startX = Math.round((DESIGN_W - totalW) * 0.5);
-    return { x: startX + idx * (cardW + gap), y: 716, w: cardW, h: 162 };
+    return { x: startX + idx * (cardW + gap), y: 726, w: cardW, h: 162 };
   }),
-  startBtn: { x: (DESIGN_W - 380) * 0.5, y: 928, w: 380, h: 86 },
+  startBtn: { x: (DESIGN_W - 380) * 0.5, y: 942, w: 380, h: 86 },
   muteBtn: { x: HUD_RECT.x + HUD_RECT.w - 102, y: HUD_RECT.y + 15, w: 44, h: 44 },
   pauseBtn: { x: HUD_RECT.x + HUD_RECT.w - 50, y: HUD_RECT.y + 15, w: 44, h: 44 },
   upgradeCards: [0, 1, 2].map((idx) => ({
@@ -89,8 +90,9 @@ const RECTS = {
     w: DESIGN_W - 92,
     h: 174,
   })),
-  pauseResumeBtn: { x: (DESIGN_W - 340) * 0.5, y: 560, w: 340, h: 78 },
-  pauseQuitBtn: { x: (DESIGN_W - 340) * 0.5, y: 662, w: 340, h: 74 },
+  pauseResumeBtn: { x: (DESIGN_W - 340) * 0.5, y: 526, w: 340, h: 74 },
+  pauseQuitBtn: { x: (DESIGN_W - 340) * 0.5, y: 620, w: 340, h: 68 },
+  pauseHomeBtn: { x: (DESIGN_W - 340) * 0.5, y: 708, w: 340, h: 68 },
   restartBtn: { x: (DESIGN_W - 340) * 0.5, y: 816, w: 340, h: 80 },
 };
 
@@ -176,6 +178,7 @@ const player = {
 // Weapons & Magic Build
 let weaponCount = INIT_WEAPON_COUNT;
 let orbitSpeedDeg = INIT_ORBIT_SPEED_DEG;
+let baseWeaponDamage = INIT_WEAPON_DAMAGE;
 let globalDamageBonus = 0;
 let orbitBaseAngle = 0;
 let weaponSpinAngle = 0;
@@ -254,8 +257,11 @@ function showBanner(text, duration = 2.2) {
 }
 
 function resetCombatData() {
-  hp = INIT_HP;
-  maxHp = INIT_MAX_HP;
+  const skin = CHARACTER_SKINS[selectedSkinIndex] || CHARACTER_SKINS[0];
+  const st = skin.stats;
+
+  hp = st.hp;
+  maxHp = st.hp;
   invulnTimer = 0;
   damageFlash = 0;
   screenShake = 0;
@@ -284,10 +290,11 @@ function resetCombatData() {
   player.tiltRad = 0;
   player.hopY = 0;
   player.trailTimer = 0;
-  player.moveSpeedMult = 1.0;
+  player.moveSpeedMult = st.speedMult;
 
-  weaponCount = INIT_WEAPON_COUNT;
-  orbitSpeedDeg = INIT_ORBIT_SPEED_DEG;
+  weaponCount = st.weaponCount;
+  orbitSpeedDeg = st.orbitSpeed;
+  baseWeaponDamage = st.damage;
   globalDamageBonus = 0;
   orbitBaseAngle = 0;
   weaponSpinAngle = 0;
@@ -300,6 +307,13 @@ function resetCombatData() {
   frostTimer = 0.8;
   shieldReady = false;
   shieldCd = 0;
+
+  if (skin.starterSkill) {
+    skillLevels[skin.starterSkill] = 1;
+    if (skin.starterSkill === 'holy_barrier') {
+      shieldReady = true;
+    }
+  }
 
   enemies = [];
   playerBullets = [];
@@ -1165,7 +1179,7 @@ function updateSimulation(dt) {
   // 3. Orbiting Weapons
   orbitBaseAngle += ((orbitSpeedDeg * Math.PI) / 180) * dt;
   weaponSpinAngle += 5.4 * dt;
-  const orbitDmg = INIT_WEAPON_DAMAGE + globalDamageBonus;
+  const orbitDmg = baseWeaponDamage + globalDamageBonus;
   const weaponPos = [];
   const angleStep = (Math.PI * 2) / Math.max(1, weaponCount);
   for (let i = 0; i < weaponCount; i++) {
@@ -1448,6 +1462,10 @@ function handlePointer(type, x, y, id) {
 
   if (gameState === 'SELECT') {
     if (type !== 'down') return;
+    if (pointInRect(x, y, RECTS.selectHomeBtn)) {
+      window.location.href = '../../index.html';
+      return;
+    }
     if (pointInRect(x, y, RECTS.selectMuteBtn)) {
       sound.toggleMute();
       return;
@@ -1504,6 +1522,8 @@ function handlePointer(type, x, y, id) {
       } else if (pointInRect(x, y, RECTS.pauseQuitBtn)) {
         sound.play('select', 0.7, 60);
         enterSelectState(false);
+      } else if (pointInRect(x, y, RECTS.pauseHomeBtn)) {
+        window.location.href = '../../index.html';
       }
     }
     return;
@@ -1962,9 +1982,22 @@ function drawParticlesAndTexts() {
 
 function drawSelectScreen() {
   const skin = CHARACTER_SKINS[selectedSkinIndex];
+  const st = skin.stats;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+
+  // Top-left back to NyaGame home button
+  const hb = RECTS.selectHomeBtn;
+  pathRoundedRect(ctx, hb.x, hb.y, hb.w, hb.h, 14);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 190, 224, 0.45)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillStyle = '#FFE4F3';
+  ctx.fillText('‹ 首页', hb.x + hb.w * 0.5, hb.y + hb.h * 0.5 + 1);
 
   // Top-right mute button
   const sm = RECTS.selectMuteBtn;
@@ -1979,20 +2012,20 @@ function drawSelectScreen() {
   ctx.fillText(sound.muted ? '静音' : '音效', sm.x + sm.w * 0.5, sm.y + sm.h * 0.5 + 1);
 
   // Header
-  pathRoundedRect(ctx, 130, 54, DESIGN_W - 260, 34, 17);
+  pathRoundedRect(ctx, 160, 50, DESIGN_W - 320, 34, 17);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
   ctx.fill();
   ctx.font = 'bold 17px sans-serif';
   ctx.fillStyle = skin.accent;
-  ctx.fillText('★ STARLIGHT LIVEHOUSE · WEB ★', DESIGN_W * 0.5, 71);
+  ctx.fillText('★ STARLIGHT LIVEHOUSE ★', DESIGN_W * 0.5, 67);
 
-  ctx.font = 'bold 40px sans-serif';
+  ctx.font = 'bold 38px sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText('少女乐队 · 星光肉鸽', DESIGN_W * 0.5, 126);
+  ctx.fillText('星光 Livehouse', DESIGN_W * 0.5, 120);
 
   // Character Showcase Card
-  pathRoundedRect(ctx, 46, 168, DESIGN_W - 92, 390, 28);
-  const cg = ctx.createRadialGradient(360, 340, 24, 360, 340, 300);
+  pathRoundedRect(ctx, 46, 158, DESIGN_W - 92, 420, 28);
+  const cg = ctx.createRadialGradient(360, 326, 24, 360, 326, 310);
   cg.addColorStop(0, 'rgba(65, 52, 132, 0.86)');
   cg.addColorStop(1, 'rgba(22, 18, 52, 0.94)');
   ctx.fillStyle = cg;
@@ -2002,32 +2035,66 @@ function drawSelectScreen() {
   ctx.stroke();
 
   const cx = DESIGN_W * 0.5;
-  const cy = 336;
+  const cy = 310;
   ctx.fillStyle = skin.glow;
   ctx.globalAlpha = 0.45;
-  fillEllipse(ctx, cx, cy + 80, 92, 25);
+  fillEllipse(ctx, cx, cy + 74, 88, 23);
   ctx.globalAlpha = 0.3;
   ctx.strokeStyle = skin.accent;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(cx, cy, 126, 0, Math.PI * 2, false);
+  ctx.arc(cx, cy, 120, 0, Math.PI * 2, false);
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  for (let i = 0; i < 2; i++) {
-    const a = orbitBaseAngle + i * Math.PI;
-    drawGuitarPickWeapon(ctx, cx + Math.cos(a) * 126, cy + Math.sin(a) * 92, a, weaponSpinAngle + i, skin.accent);
+  // Preview actual starting weapon count for this character
+  const previewStep = (Math.PI * 2) / Math.max(1, st.weaponCount);
+  for (let i = 0; i < st.weaponCount; i++) {
+    const a = orbitBaseAngle * (st.orbitSpeed / INIT_ORBIT_SPEED_DEG) + i * previewStep;
+    drawGuitarPickWeapon(ctx, cx + Math.cos(a) * 120, cy + Math.sin(a) * 86, a, weaponSpinAngle + i, skin.accent);
   }
 
   const breath = Math.sin(player.idlePhase * 3.4);
-  drawCharacterSprite(selectedSkinIndex, cx, cy - 8, 206, 1, 0, 1 - breath * 0.02, 1 + breath * 0.04, 1);
+  drawCharacterSprite(selectedSkinIndex, cx, cy - 8, 192, 1, 0, 1 - breath * 0.02, 1 + breath * 0.04, 1);
 
-  ctx.font = 'bold 30px sans-serif';
+  ctx.font = 'bold 28px sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(`${skin.displayName}  ·  ${skin.role}`, cx, 476);
-  ctx.font = '18px sans-serif';
-  ctx.fillStyle = 'rgba(232, 236, 255, 0.8)';
-  ctx.fillText('自由切换 5 位成员皮肤 · 远程射击 & 魔法流派自由构筑', cx, 514);
+  ctx.fillText(`${skin.displayName}  ·  ${skin.role}`, cx, 440);
+
+  // 4-Stat Pill Row showing character differences clearly
+  const statPills = [
+    { label: `拨片 ${st.weaponCount}`, color: '#FF8AD4' },
+    { label: `伤害 ${st.damage}`, color: '#FFD56B' },
+    { label: `生命 ${st.hp}`, color: '#FF7EA8' },
+    { label: `移速 ${Math.round(st.speedMult * 100)}%`, color: '#7FF0B2' },
+  ];
+  const pillW = 132;
+  const pillGap = 10;
+  const pillsTotal = statPills.length * pillW + (statPills.length - 1) * pillGap;
+  const pillStartX = Math.round((DESIGN_W - pillsTotal) * 0.5);
+  for (let i = 0; i < statPills.length; i++) {
+    const p = statPills[i];
+    const px = pillStartX + i * (pillW + pillGap);
+    pathRoundedRect(ctx, px, 472, pillW, 34, 17);
+    ctx.fillStyle = 'rgba(14, 12, 36, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = p.color;
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.label, px + pillW * 0.5, 490);
+  }
+
+  // Character Talent Badge
+  pathRoundedRect(ctx, 118, 520, DESIGN_W - 236, 36, 18);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+  ctx.fill();
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillStyle = '#FFF4C8';
+  ctx.fillText(skin.traitText, cx, 538);
 
   // Mode Selector Tabs (Campaign vs Endless)
   const modes = [
@@ -2037,18 +2104,18 @@ function drawSelectScreen() {
       title: '巡演闯关',
       sub:
         bestRecords.campaignBestTime > 0
-          ? `5 乐章+BOSS · 最快 ${formatTimeMMSS(bestRecords.campaignBestTime)}`
-          : '5 大乐章 · 240 杀 + 终极 BOSS',
+          ? `最快通关 ${formatTimeMMSS(bestRecords.campaignBestTime)}`
+          : '5 大乐章 · 终极 BOSS',
       color: '#6BE4FF',
     },
     {
       key: 'endless',
       rect: RECTS.modeEndlessBtn,
-      title: '无尽模式',
+      title: '无尽安可',
       sub:
         bestRecords.endlessBestKills > 0
-          ? `纪录：${bestRecords.endlessBestKills} 杀 · ${formatTimeMMSS(bestRecords.endlessBestTime)}`
-          : '无限波次 · 每 100 杀降临 BOSS',
+          ? `最高 ${bestRecords.endlessBestKills} 杀 · ${formatTimeMMSS(bestRecords.endlessBestTime)}`
+          : '无限波次 · 极限生存',
       color: '#FF88CC',
     },
   ];
@@ -2093,7 +2160,7 @@ function drawSelectScreen() {
       ctx.fill();
       ctx.font = 'bold 14px sans-serif';
       ctx.fillStyle = '#141028';
-      ctx.fillText('已选', r.x + r.w * 0.5, r.y);
+      ctx.fillText('出战', r.x + r.w * 0.5, r.y);
     }
   }
 
@@ -2115,16 +2182,13 @@ function drawSelectScreen() {
   ctx.stroke();
   ctx.font = 'bold 31px sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(gameMode === 'endless' ? '★ 开启无尽安可 ★' : '★ 开始巡演挑战 ★', 0, 1);
+  ctx.fillText(gameMode === 'endless' ? '★ 开启无尽安可 ★' : '★ 开始演出 ★', 0, 1);
   ctx.restore();
 
-  // Footer tips
+  // Simple player-facing control hint
   ctx.font = '18px sans-serif';
-  ctx.fillStyle = 'rgba(218, 224, 255, 0.78)';
-  ctx.fillText('手机按住屏幕拖动移动 · 电脑支持鼠标拖动或 WASD / 方向键', DESIGN_W * 0.5, 1054);
-  ctx.font = '16px sans-serif';
-  ctx.fillStyle = 'rgba(182, 192, 236, 0.62)';
-  ctx.fillText('含远程星矢、追踪音符、雷霆和弦、星爆新星、冰霜阵、圣光护盾等 10 种强化', DESIGN_W * 0.5, 1090);
+  ctx.fillStyle = 'rgba(218, 224, 255, 0.72)';
+  ctx.fillText('按住拖动移动 · 武器与魔法自动释放', DESIGN_W * 0.5, 1068);
   ctx.restore();
 }
 
@@ -2194,7 +2258,7 @@ function drawUpgradeModal() {
 
     ctx.font = '19px sans-serif';
     ctx.fillStyle = 'rgba(232, 238, 255, 0.9)';
-    ctx.fillText(up.describe(curLv), r.x + 110, r.y + 130);
+    ctx.fillText(up.describe(curLv, { weaponCount }), r.x + 110, r.y + 130);
   }
 
   ctx.textAlign = 'center';
@@ -2209,7 +2273,7 @@ function drawPauseModal() {
   ctx.fillStyle = 'rgba(8, 6, 24, 0.78)';
   ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
 
-  pathRoundedRect(ctx, 90, 420, DESIGN_W - 180, 380, 28);
+  pathRoundedRect(ctx, 90, 412, DESIGN_W - 180, 408, 28);
   ctx.fillStyle = 'rgba(28, 22, 66, 0.97)';
   ctx.fill();
   ctx.strokeStyle = '#77CCEE';
@@ -2220,29 +2284,40 @@ function drawPauseModal() {
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 38px sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText('演出暂停', DESIGN_W * 0.5, 488);
+  ctx.fillText('演出暂停', DESIGN_W * 0.5, 472);
 
   const rb = RECTS.pauseResumeBtn;
-  pathRoundedRect(ctx, rb.x, rb.y, rb.w, rb.h, 39);
+  pathRoundedRect(ctx, rb.x, rb.y, rb.w, rb.h, 37);
   const g1 = ctx.createLinearGradient(rb.x, rb.y, rb.x + rb.w, rb.y);
   g1.addColorStop(0, '#FF6FB7');
   g1.addColorStop(1, '#5CD6FF');
   ctx.fillStyle = g1;
   ctx.fill();
-  ctx.font = 'bold 28px sans-serif';
+  ctx.font = 'bold 27px sans-serif';
   ctx.fillStyle = '#FFFFFF';
   ctx.fillText('继续演出', rb.x + rb.w * 0.5, rb.y + rb.h * 0.5 + 1);
 
   const qb = RECTS.pauseQuitBtn;
-  pathRoundedRect(ctx, qb.x, qb.y, qb.w, qb.h, 37);
+  pathRoundedRect(ctx, qb.x, qb.y, qb.w, qb.h, 34);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.font = 'bold 24px sans-serif';
+  ctx.font = 'bold 23px sans-serif';
   ctx.fillStyle = '#E5ECFF';
-  ctx.fillText('返回选人界面', qb.x + qb.w * 0.5, qb.y + qb.h * 0.5 + 1);
+  ctx.fillText('重新选人', qb.x + qb.w * 0.5, qb.y + qb.h * 0.5 + 1);
+
+  const hb = RECTS.pauseHomeBtn;
+  pathRoundedRect(ctx, hb.x, hb.y, hb.w, hb.h, 34);
+  ctx.fillStyle = 'rgba(255, 180, 220, 0.12)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 180, 220, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.font = 'bold 23px sans-serif';
+  ctx.fillStyle = '#FFE4F3';
+  ctx.fillText('返回猫猫首页', hb.x + hb.w * 0.5, hb.y + hb.h * 0.5 + 1);
   ctx.restore();
 }
 

@@ -42,7 +42,7 @@ export async function preloadAllAssets(soundEngine, onProgress) {
     tasks.push({
       type: 'img-sm',
       skinId: skin.id,
-      label: `高清小图 · ${skin.displayName}`,
+      label: `舞台形象 · ${skin.displayName}`,
       run: () => loadImageWithDecode(skin.smallPath),
     });
   }

@@ -51,6 +51,15 @@ export const CHARACTER_SKINS = [
     glow: 'rgba(119, 204, 238, 0.45)',
     path: './assets/chars/char_tomori.png',
     smallPath: './assets/chars/char_tomori_sm.png',
+    stats: {
+      weaponCount: 2,
+      damage: 12,
+      orbitSpeed: 148,
+      hp: 6,
+      speedMult: 1.0,
+    },
+    starterSkill: 'holy_barrier',
+    traitText: '天赋：开局自带 圣光音律护盾',
   },
   {
     id: 'char_anon',
@@ -60,6 +69,15 @@ export const CHARACTER_SKINS = [
     glow: 'rgba(255, 136, 170, 0.45)',
     path: './assets/chars/char_anon.png',
     smallPath: './assets/chars/char_anon_sm.png',
+    stats: {
+      weaponCount: 3,
+      damage: 8,
+      orbitSpeed: 174,
+      hp: 5,
+      speedMult: 1.08,
+    },
+    starterSkill: null,
+    traitText: '天赋：初始 3 把高速拨片 · 攻速出众',
   },
   {
     id: 'char_rana',
@@ -69,6 +87,15 @@ export const CHARACTER_SKINS = [
     glow: 'rgba(119, 221, 136, 0.45)',
     path: './assets/chars/char_rana.png',
     smallPath: './assets/chars/char_rana_sm.png',
+    stats: {
+      weaponCount: 1,
+      damage: 24,
+      orbitSpeed: 165,
+      hp: 5,
+      speedMult: 1.14,
+    },
+    starterSkill: 'star_arrow',
+    traitText: '天赋：单刃超高伤 + 开局 星矢弹幕',
   },
   {
     id: 'char_soyo',
@@ -78,6 +105,15 @@ export const CHARACTER_SKINS = [
     glow: 'rgba(255, 204, 102, 0.45)',
     path: './assets/chars/char_soyo.png',
     smallPath: './assets/chars/char_soyo_sm.png',
+    stats: {
+      weaponCount: 2,
+      damage: 10,
+      orbitSpeed: 138,
+      hp: 7,
+      speedMult: 0.94,
+    },
+    starterSkill: 'frost_melody',
+    traitText: '天赋：高生命上限 + 开局 冰霜旋律阵',
   },
   {
     id: 'char_taki',
@@ -87,6 +123,15 @@ export const CHARACTER_SKINS = [
     glow: 'rgba(169, 150, 255, 0.45)',
     path: './assets/chars/char_taki.png',
     smallPath: './assets/chars/char_taki_sm.png',
+    stats: {
+      weaponCount: 2,
+      damage: 16,
+      orbitSpeed: 132,
+      hp: 6,
+      speedMult: 0.96,
+    },
+    starterSkill: 'thunder_chord',
+    traitText: '天赋：重鼓高伤 + 开局 雷霆和弦',
   },
 ];
 
@@ -115,7 +160,10 @@ export const UPGRADE_POOL = [
     maxLevel: 6,
     accent: '#FF8AD4',
     accentBg: 'rgba(255, 138, 212, 0.16)',
-    describe: (lv) => `新增 1 把环绕拨片（当前 ${lv + 2} → ${lv + 3} 把），立刻 360° 均分`,
+    describe: (_lv, ctx) => {
+      const cur = ctx?.weaponCount ?? 2;
+      return `新增 1 把环绕拨片（当前 ${cur} → ${cur + 1} 把），360° 均分重排`;
+    },
   },
   {
     id: 'orbit_speed',
