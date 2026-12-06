@@ -994,6 +994,7 @@ function updateRangedAndMagic(dt) {
   // Update player bullets (Arrows + Homing Notes)
   for (let i = playerBullets.length - 1; i >= 0; i--) {
     const b = playerBullets[i];
+    if (!b) continue;
     b.life -= dt;
     if (b.life <= 0) {
       playerBullets.splice(i, 1);
@@ -1374,6 +1375,7 @@ function updateSimulation(dt) {
   // 6. Enemy Bullets update & player collision
   for (let i = enemyBullets.length - 1; i >= 0; i--) {
     const b = enemyBullets[i];
+    if (!b) continue;
     b.life -= dt;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
@@ -1390,7 +1392,8 @@ function updateSimulation(dt) {
     if (Math.hypot(b.x - player.x, b.y - player.y) <= PLAYER_HIT_RADIUS + b.r * 0.75) {
       enemyBullets.splice(i, 1);
       triggerPlayerDamage();
-      if (gameState !== 'PLAYING') break;
+      // Player is now invulnerable (or shield cleared enemyBullets / game ended); stop loop safely
+      break;
     }
   }
 
