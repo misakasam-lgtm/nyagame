@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#121026" />
+  <title>星光 Livehouse · 少女乐队肉鸽</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage-wrap">
+      <canvas id="game-canvas" aria-label="星光 Livehouse 肉鸽舞台"></canvas>
+    </div>
+
+    <!-- Mandatory Preloader Gate: blocks all interaction until 100% of assets are loaded -->
+    <div id="loader-overlay" role="dialog" aria-modal="true" aria-label="资源加载中">
+      <div class="loader-card">
+        <div class="loader-badge">★ STARLIGHT LIVEHOUSE ★</div>
+        <h1 class="loader-title">少女乐队 · 星光肉鸽</h1>
+        <p class="loader-subtitle">正在准备舞台灯光、角色立绘与乐队音效</p>
+
+        <div class="loader-spinner" aria-hidden="true">
+          <div class="ring ring-outer"></div>
+          <div class="ring ring-inner"></div>
+          <div class="star-core">★</div>
+        </div>
+
+        <div class="loader-bar-wrap">
+          <div id="loader-bar-fill" class="loader-bar-fill"></div>
+        </div>
+
+        <div class="loader-stats">
+          <span id="loader-status">正在初始化预加载...</span>
+          <span id="loader-percent">0%</span>
+        </div>
+        <div id="loader-detail" class="loader-detail">0 / 0 资源就绪</div>
+        <p id="loader-lock-tip" class="loader-lock-tip">资源全部加载完成后方可开始操作</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
