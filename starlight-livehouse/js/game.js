@@ -1463,7 +1463,7 @@ function handlePointer(type, x, y, id) {
   if (gameState === 'SELECT') {
     if (type !== 'down') return;
     if (pointInRect(x, y, RECTS.selectHomeBtn)) {
-      window.location.href = '../../index.html';
+      window.location.href = '../';
       return;
     }
     if (pointInRect(x, y, RECTS.selectMuteBtn)) {
@@ -1523,7 +1523,7 @@ function handlePointer(type, x, y, id) {
         sound.play('select', 0.7, 60);
         enterSelectState(false);
       } else if (pointInRect(x, y, RECTS.pauseHomeBtn)) {
-        window.location.href = '../../index.html';
+        window.location.href = '../';
       }
     }
     return;
