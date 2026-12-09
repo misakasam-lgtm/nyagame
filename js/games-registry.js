@@ -27,7 +27,7 @@ export const GAMES = [
   {
     id: 'band-jump',
     title: '乐队跳一跳',
-    subtitle: '浅色清爽跳一跳 · 闯关 & 无尽 & 趣味道具',
+    subtitle: '浅色清爽跳一跳 · 5 关自选挑战 & 无尽 & 道具',
     tag: '休闲跳跳',
     status: 'playable',
     href: './band-jump/',

@@ -1,4 +1,4 @@
-import { GAMES } from './games-registry.js?v=3';
+import { GAMES } from './games-registry.js?v=4';
 
 const gridEl = document.getElementById('game-grid');
 const toastEl = document.getElementById('nya-toast');

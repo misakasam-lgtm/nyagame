@@ -1,5 +1,5 @@
-import { GAME_CONFIG } from './config.js';
-import { SoundEngine } from './audio.js';
+import { GAME_CONFIG } from './config.js?v=2';
+import { SoundEngine } from './audio.js?v=2';
 
 const ISO_COS = 0.8660254;
 const ISO_SIN = 0.5;
@@ -14,25 +14,31 @@ const pointInRect = (x, y, r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= 
 const randRange = (min, max) => min + (max - min) * Math.random();
 
 // ============================================================================
-// 本地最高纪录读写（兼容隐私模式降级）
+// 本地最高纪录读写（兼容隐私模式与旧版数据升级）
 // ============================================================================
 function loadRecords() {
+  const base = { endlessBest: 0, challengeStages: {} };
   try {
     const raw = window.localStorage.getItem(GAME_CONFIG.storageKey);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        endlessBest: Number.isFinite(parsed.endlessBest) ? parsed.endlessBest : 0,
-        challengeBestTime:
-          Number.isFinite(parsed.challengeBestTime) && parsed.challengeBestTime > 0
-            ? parsed.challengeBestTime
-            : null,
-      };
+      base.endlessBest = Number.isFinite(parsed.endlessBest) ? parsed.endlessBest : 0;
+      if (parsed.challengeStages && typeof parsed.challengeStages === 'object') {
+        for (const [id, entry] of Object.entries(parsed.challengeStages)) {
+          if (entry && entry.cleared) {
+            base.challengeStages[id] = {
+              cleared: true,
+              bestTime:
+                Number.isFinite(entry.bestTime) && entry.bestTime > 0 ? entry.bestTime : null,
+            };
+          }
+        }
+      }
     }
   } catch {
     // 忽略受限存储环境
   }
-  return { endlessBest: 0, challengeBestTime: null };
+  return base;
 }
 
 function saveRecords(records) {
@@ -313,20 +319,27 @@ function startApp() {
   // --------------------------------------------------------------------------
   // 游戏状态
   // --------------------------------------------------------------------------
-  let phase = 'CHAR_SELECT'; // 'CHAR_SELECT' | 'PLAYING' | 'FALLING' | 'RESULT_WIN' | 'RESULT_LOSE'
+  let phase = 'CHAR_SELECT'; // 'CHAR_SELECT' | 'PLAYING' | 'REVIVING' | 'FALLING' | 'RESULT_WIN' | 'RESULT_LOSE'
   let mode = 'challenge'; // 'challenge' | 'endless'
+  let selectedStageIdx = 0;
   let loseReason = 'none'; // 'none' | 'fall' | 'timeout'
   let selectedCharIdx = 0;
   let charBounce = 0;
+
+  const getStage = () =>
+    GAME_CONFIG.challengeStages[selectedStageIdx] || GAME_CONFIG.challengeStages[0];
+  const hasNextStage = () =>
+    mode === 'challenge' && selectedStageIdx < GAME_CONFIG.challengeStages.length - 1;
 
   let score = 0;
   let combo = 0;
   let maxCombo = 0;
   let successfulJumps = 0;
   let jumpsAttempted = 0;
+  let fallCount = 0;
   let isNewRecord = false;
 
-  let timeRemaining = GAME_CONFIG.rules.challengeTimeLimitSeconds;
+  let timeRemaining = getStage().timeLimitSeconds;
   let elapsedTime = 0;
   let finalElapsedTime = 0;
   let worldTime = 0;
@@ -372,6 +385,8 @@ function startApp() {
     jumpDirZ: 0,
     landingBounce: 0,
     shieldFlash: 0,
+    reviveFlash: 0,
+    reviveTimer: 0,
     fallTimer: 0,
     fallVy: 0,
     fallTiltDir: 1,
@@ -392,18 +407,42 @@ function startApp() {
   // 网页版优化交互热区（无抖音遮挡，布局舒展居中）
   // --------------------------------------------------------------------------
   const uiRects = {
-    homeBtn: { x: 26, y: 34, w: 158, h: 52 },
-    muteBtn: { x: 636, y: 34, w: 58, h: 52 },
+    homeBtn: { x: 26, y: 30, w: 158, h: 50 },
+    muteBtn: { x: 636, y: 30, w: 58, h: 50 },
     inGameBackBtn: { x: 24, y: 34, w: 58, h: 58 },
     inGameMuteBtn: { x: 638, y: 34, w: 58, h: 58 },
-    modeChallengeBtn: { x: 122, y: 202, w: 234, h: 58 },
-    modeEndlessBtn: { x: 364, y: 202, w: 234, h: 58 },
+    modeChallengeBtn: { x: 122, y: 182, w: 234, h: 52 },
+    modeEndlessBtn: { x: 364, y: 182, w: 234, h: 52 },
+    stageBtns: [],
     charCards: [],
-    startBtn: { x: 150, y: 974, w: 420, h: 96 },
-    retryBtn: { x: 160, y: 726, w: 400, h: 84 },
-    reselectBtn: { x: 160, y: 828, w: 192, h: 60 },
-    resultHomeBtn: { x: 368, y: 828, w: 192, h: 60 },
+    startBtn: { x: 150, y: 956, w: 420, h: 94 },
+    retryBtn: { x: 160, y: 724, w: 400, h: 82 },
+    reselectBtn: { x: 160, y: 826, w: 192, h: 60 },
+    resultHomeBtn: { x: 368, y: 826, w: 192, h: 60 },
+    winReplayBtn: { x: 126, y: 826, w: 148, h: 58 },
+    winReselectBtn: { x: 286, y: 826, w: 148, h: 58 },
+    winHomeBtn: { x: 446, y: 826, w: 148, h: 58 },
   };
+
+  const computeStageBtnRects = () => {
+    const count = GAME_CONFIG.challengeStages.length;
+    const btnW = 114;
+    const btnH = 54;
+    const gap = 10;
+    const totalW = count * btnW + (count - 1) * gap;
+    const startX = Math.round((W - totalW) * 0.5);
+    const y = 254;
+    uiRects.stageBtns = [];
+    for (let i = 0; i < count; i++) {
+      uiRects.stageBtns.push({
+        x: startX + i * (btnW + gap),
+        y,
+        w: btnW,
+        h: btnH,
+      });
+    }
+  };
+  computeStageBtnRects();
 
   const computeCharCardRects = () => {
     const count = GAME_CONFIG.characters.length;
@@ -412,7 +451,7 @@ function startApp() {
     const gap = 14;
     const totalW = count * cardW + (count - 1) * gap;
     const startX = Math.round((W - totalW) * 0.5);
-    const y = 768;
+    const y = 752;
     uiRects.charCards = [];
     for (let i = 0; i < count; i++) {
       uiRects.charCards.push({
@@ -517,8 +556,10 @@ function startApp() {
 
   const spawnNextPlatform = (prev, currentScore, allowItems = true) => {
     const cfg = GAME_CONFIG.platform;
-    // 无尽模式下难度随分数平滑渐进封顶
-    const diffScale = mode === 'endless' ? 45 : GAME_CONFIG.rules.challengeTargetScore;
+    const st = mode === 'challenge' ? getStage() : null;
+
+    // 闯关模式读取当前关卡难度参数；无尽模式随分数平滑渐进封顶
+    const diffScale = st ? st.targetScore : 55;
     const diff = clamp(currentScore / Math.max(1, diffScale), 0, 1);
 
     let axis = Math.random() < 0.5 ? 'right' : 'left';
@@ -531,35 +572,49 @@ function startApp() {
       }
     }
 
+    const narrowStart = st ? st.narrowStartScore : cfg.narrowStartScore;
+    const narrowBaseChance = st ? st.narrowChance : cfg.narrowChance;
+    const narrowMinR = st ? st.narrowMinRadius : cfg.narrowMinRadius;
+    const narrowMaxR = st ? st.narrowMaxRadius : cfg.narrowMaxRadius;
+
     const isNarrow =
-      currentScore >= cfg.narrowStartScore && Math.random() < cfg.narrowChance + diff * 0.14;
+      currentScore >= narrowStart && Math.random() < narrowBaseChance + diff * 0.12;
     const radius = isNarrow
-      ? randRange(cfg.narrowMinRadius, cfg.narrowMaxRadius)
-      : randRange(cfg.normalMinRadius - diff * 6, cfg.normalMaxRadius - diff * 5);
+      ? randRange(narrowMinR, narrowMaxR)
+      : randRange(cfg.normalMinRadius - diff * 7, cfg.normalMaxRadius - diff * 6);
 
     const minSafeGap = Math.max(cfg.minGap, prev.radius + radius + 34);
+    const gapBonus = st ? st.gapMaxBonus : 0;
     const maxPhysGap = Math.min(
-      cfg.maxGap + diff * 26,
+      cfg.maxGap + gapBonus + diff * 20,
       GAME_CONFIG.jump.minJumpDistance +
-        GAME_CONFIG.jump.chargeDistancePerSec * GAME_CONFIG.jump.maxChargeSeconds * 0.78,
+        GAME_CONFIG.jump.chargeDistancePerSec * GAME_CONFIG.jump.maxChargeSeconds * 0.8,
     );
     const gap = randRange(minSafeGap, Math.max(minSafeGap + 26, maxPhysGap));
 
     const baseWx = prev.baseWx + (axis === 'right' ? gap : 0);
     const baseWz = prev.baseWz + (axis === 'left' ? gap : 0);
 
-    const canMove = currentScore >= cfg.movingStartScore && !prev.moving;
-    const moving = canMove && Math.random() < cfg.movingChance + diff * 0.1;
+    const movingStart = st ? st.movingStartScore : cfg.movingStartScore;
+    const movingBaseChance = st ? st.movingChance : cfg.movingChance;
+    const movingSpeedMult = st ? st.movingSpeedMult : 1.0;
+
+    const canMove = currentScore >= movingStart && !prev.moving;
+    const moving = canMove && Math.random() < movingBaseChance + diff * 0.1;
     const moveAmp = moving ? randRange(cfg.movingAmpMin, cfg.movingAmpMax) : 0;
-    const moveSpeed = moving ? randRange(cfg.movingSpeedMin, cfg.movingSpeedMax) : 0;
+    const moveSpeed = moving
+      ? randRange(cfg.movingSpeedMin, cfg.movingSpeedMax) * movingSpeedMult
+      : 0;
     const movePhase = Math.random() * TWO_PI;
 
     // 决定是否在此新跳台上刷出可拾取道具
     let item = null;
     if (allowItems && successfulJumps >= GAME_CONFIG.items.startAfterJumps && !prev.item) {
       jumpsSinceLastItem += 1;
-      const hitPity = jumpsSinceLastItem >= GAME_CONFIG.items.pityGap;
-      if (hitPity || Math.random() < GAME_CONFIG.items.spawnChance) {
+      const pityGap = st ? st.itemPityGap : GAME_CONFIG.items.pityGap;
+      const spawnChance = st ? st.itemSpawnChance : GAME_CONFIG.items.spawnChance;
+      const hitPity = jumpsSinceLastItem >= pityGap;
+      if (hitPity || Math.random() < spawnChance) {
         item = {
           type: rollItemType(),
           collected: false,
@@ -711,6 +766,8 @@ function startApp() {
     player.jumpT = 0;
     player.landingBounce = 0;
     player.shieldFlash = 0;
+    player.reviveFlash = 0;
+    player.reviveTimer = 0;
     player.fallTimer = 0;
     player.fallVy = 0;
   };
@@ -739,10 +796,11 @@ function startApp() {
     platforms.push(first);
     currentPlatformId = first.id;
 
-    // 第二个跳台直接有高概率附带一个「瞄准镜」道具，让玩家开局很快体验到瞄准线乐趣
+    // 第二个跳台开局有概率附带一个「瞄准镜」道具（极难/挑战略降低初始赠送概率）
     const second = spawnNextPlatform(first, 0, false);
     second.spawnAnim = 1;
-    if (Math.random() < 0.65) {
+    const starterAimChance = mode === 'challenge' && selectedStageIdx >= 3 ? 0.38 : 0.65;
+    if (Math.random() < starterAimChance) {
       second.item = { type: 'aim', collected: false, bobPhase: 0 };
       jumpsSinceLastItem = 0;
     }
@@ -764,9 +822,10 @@ function startApp() {
     maxCombo = 0;
     successfulJumps = 0;
     jumpsAttempted = 0;
+    fallCount = 0;
     jumpsSinceLastItem = 0;
     isNewRecord = false;
-    timeRemaining = GAME_CONFIG.rules.challengeTimeLimitSeconds;
+    timeRemaining = getStage().timeLimitSeconds;
     elapsedTime = 0;
     finalElapsedTime = 0;
     buildInitialPlatforms();
@@ -784,9 +843,10 @@ function startApp() {
     maxCombo = 0;
     successfulJumps = 0;
     jumpsAttempted = 0;
+    fallCount = 0;
     jumpsSinceLastItem = 0;
     isNewRecord = false;
-    timeRemaining = GAME_CONFIG.rules.challengeTimeLimitSeconds;
+    timeRemaining = getStage().timeLimitSeconds;
     elapsedTime = 0;
     finalElapsedTime = 0;
     buildInitialPlatforms();
@@ -802,8 +862,11 @@ function startApp() {
     activePointerId = null;
     spaceHeld = false;
 
-    if (records.challengeBestTime === null || finalElapsedTime < records.challengeBestTime) {
-      records.challengeBestTime = Number(finalElapsedTime.toFixed(1));
+    const st = getStage();
+    const prevRec = records.challengeStages[st.id];
+    const tVal = Number(finalElapsedTime.toFixed(1));
+    if (!prevRec || !prevRec.cleared || prevRec.bestTime === null || tVal < prevRec.bestTime) {
+      records.challengeStages[st.id] = { cleared: true, bestTime: tVal };
       isNewRecord = true;
       saveRecords(records);
     }
@@ -812,7 +875,7 @@ function startApp() {
   };
 
   const triggerTimeoutLose = () => {
-    if (phase !== 'PLAYING') return;
+    if (phase !== 'PLAYING' && phase !== 'REVIVING') return;
     phase = 'RESULT_LOSE';
     loseReason = 'timeout';
     timeRemaining = 0;
@@ -822,6 +885,33 @@ function startApp() {
     activePointerId = null;
     spaceHeld = false;
     sfx.play('fall');
+  };
+
+  const triggerChallengeRevive = (tiltDir) => {
+    if (phase !== 'PLAYING') return;
+    const st = getStage();
+    const deducted = Math.min(score, st.fallPenalty);
+    score = Math.max(0, score - st.fallPenalty);
+    combo = 0;
+    fallCount += 1;
+
+    phase = 'REVIVING';
+    player.charging = false;
+    player.jumping = false;
+    player.reviveTimer = 0;
+    player.fallVy = 30;
+    player.fallTiltDir = tiltDir;
+    activePointerId = null;
+    spaceHeld = false;
+    sfx.play('fall');
+
+    const pos = projectToScreen(player.wx, player.wz, 0);
+    spawnBurstParticles(pos.x, pos.y - 16, 10, ['#FF8FAB', '#E85D75', '#FFFFFF'], false);
+    if (deducted > 0) {
+      spawnPopup(pos.x, pos.y - 108, `-${deducted} 分`, '失足复活', '#E85D75', 1.15);
+    } else {
+      spawnPopup(pos.x, pos.y - 108, '失足复活', '回到跳台', '#E85D75', 1.06);
+    }
   };
 
   const triggerFall = (tiltDir) => {
@@ -885,16 +975,22 @@ function startApp() {
       );
     } else if (type === 'shield') {
       buffs.shield = Math.min(2, buffs.shield + 1);
-      spawnPopup(screenPos.x, screenPos.y - 165, '泳圈护盾 +1', '失足自动救回', meta.color, 1.04);
-    } else if (type === 'time') {
-      timeRemaining = Math.min(
-        GAME_CONFIG.rules.challengeTimeLimitSeconds + 15,
-        timeRemaining + GAME_CONFIG.items.timeBonusSeconds,
-      );
       spawnPopup(
         screenPos.x,
         screenPos.y - 165,
-        `时间 +${GAME_CONFIG.items.timeBonusSeconds}秒`,
+        '泳圈护盾 +1',
+        mode === 'challenge' ? '失足免扣分救回' : '失足自动救回',
+        meta.color,
+        1.04,
+      );
+    } else if (type === 'time') {
+      const st = getStage();
+      const addSec = st.timeBonusSeconds ?? GAME_CONFIG.items.timeBonusSeconds;
+      timeRemaining = Math.min(st.timeLimitSeconds + 10, timeRemaining + addSec);
+      spawnPopup(
+        screenPos.x,
+        screenPos.y - 165,
+        `时间 +${addSec}秒`,
         '沙漏加时',
         meta.color,
         1.06,
@@ -994,9 +1090,11 @@ function startApp() {
       }
 
       const centerDist = Math.hypot(player.wx - nxt.wx, player.wz - nxt.wz);
-      const perfectRatio = hasMagnet
-        ? GAME_CONFIG.scoring.magnetPerfectRatio
-        : GAME_CONFIG.scoring.perfectRadiusRatio;
+      const basePerfectRatio =
+        mode === 'challenge'
+          ? getStage().perfectRadiusRatio
+          : GAME_CONFIG.scoring.perfectRadiusRatio;
+      const perfectRatio = hasMagnet ? GAME_CONFIG.scoring.magnetPerfectRatio : basePerfectRatio;
       const isPerfect = centerDist <= nxt.radius * perfectRatio;
 
       let baseGain = GAME_CONFIG.scoring.normalScore;
@@ -1090,7 +1188,7 @@ function startApp() {
       recycleOldPlatforms();
       updateCameraTarget(false);
 
-      if (mode === 'challenge' && score >= GAME_CONFIG.rules.challengeTargetScore) {
+      if (mode === 'challenge' && score >= getStage().targetScore) {
         triggerChallengeWin();
       }
       return;
@@ -1105,7 +1203,7 @@ function startApp() {
       return;
     }
 
-    // 3. 跳空失足 -> 若持有「泳圈护盾」则自动救回当前平台！
+    // 3. 跳空失足 -> 若持有「泳圈护盾」则自动救回当前平台（闯关模式免扣分）
     if (buffs.shield > 0 && cur) {
       buffs.shield -= 1;
       combo = 0;
@@ -1119,13 +1217,24 @@ function startApp() {
       const savePos = projectToScreen(cur.wx, cur.wz, 0);
       spawnRipple(cur.wx, cur.wz, cur.radius * 1.45, '#34B38A', 5, 0.62);
       spawnBurstParticles(savePos.x, savePos.y - 25, 16, ['#34B38A', '#7DD3FC', '#FFFFFF'], true);
-      spawnPopup(savePos.x, savePos.y - 130, '泳圈救场！', '护盾生效', '#25A87D', 1.12);
+      spawnPopup(
+        savePos.x,
+        savePos.y - 130,
+        '泳圈救场！',
+        mode === 'challenge' ? '护盾免扣分' : '护盾生效',
+        '#25A87D',
+        1.12,
+      );
       return;
     }
 
-    // 4. 无护盾跳空 -> 跌落结算
+    // 4. 无护盾跳空 -> 闯关模式扣分并在当前跳台复活；无尽模式直接跌落结算
     const tiltDir = player.jumpDirX >= player.jumpDirZ ? 1 : -1;
-    triggerFall(tiltDir);
+    if (mode === 'challenge' && cur) {
+      triggerChallengeRevive(tiltDir);
+    } else {
+      triggerFall(tiltDir);
+    }
   };
 
   // --------------------------------------------------------------------------
@@ -1171,6 +1280,17 @@ function startApp() {
         }
         return;
       }
+      if (mode === 'challenge') {
+        for (let i = 0; i < uiRects.stageBtns.length; i++) {
+          if (pointInRect(x, y, uiRects.stageBtns[i])) {
+            if (selectedStageIdx !== i) {
+              selectedStageIdx = i;
+              sfx.play('select');
+            }
+            return;
+          }
+        }
+      }
       for (let i = 0; i < uiRects.charCards.length; i++) {
         if (pointInRect(x, y, uiRects.charCards[i])) {
           if (selectedCharIdx !== i) {
@@ -1190,25 +1310,47 @@ function startApp() {
     }
 
     if (phase === 'RESULT_WIN' || phase === 'RESULT_LOSE') {
+      const canAdvance = phase === 'RESULT_WIN' && hasNextStage();
       if (pointInRect(x, y, uiRects.retryBtn)) {
         sfx.play('select');
+        if (canAdvance) {
+          selectedStageIdx += 1;
+        }
         startNewRound();
         return;
       }
-      if (pointInRect(x, y, uiRects.reselectBtn)) {
-        sfx.play('select');
-        enterCharSelect();
-        return;
-      }
-      if (pointInRect(x, y, uiRects.resultHomeBtn)) {
-        sfx.play('select');
-        window.location.href = GAME_CONFIG.homeHref;
-        return;
+      if (canAdvance) {
+        if (pointInRect(x, y, uiRects.winReplayBtn)) {
+          sfx.play('select');
+          startNewRound();
+          return;
+        }
+        if (pointInRect(x, y, uiRects.winReselectBtn)) {
+          sfx.play('select');
+          enterCharSelect();
+          return;
+        }
+        if (pointInRect(x, y, uiRects.winHomeBtn)) {
+          sfx.play('select');
+          window.location.href = GAME_CONFIG.homeHref;
+          return;
+        }
+      } else {
+        if (pointInRect(x, y, uiRects.reselectBtn)) {
+          sfx.play('select');
+          enterCharSelect();
+          return;
+        }
+        if (pointInRect(x, y, uiRects.resultHomeBtn)) {
+          sfx.play('select');
+          window.location.href = GAME_CONFIG.homeHref;
+          return;
+        }
       }
       return;
     }
 
-    if (phase === 'PLAYING') {
+    if (phase === 'PLAYING' || phase === 'REVIVING') {
       if (pointInRect(x, y, uiRects.inGameBackBtn)) {
         sfx.play('select');
         enterCharSelect();
@@ -1218,7 +1360,7 @@ function startApp() {
         sfx.toggle();
         return;
       }
-      if (activePointerId !== null) return;
+      if (phase !== 'PLAYING' || activePointerId !== null) return;
       activePointerId = id;
       beginCharge();
     }
@@ -1295,6 +1437,9 @@ function startApp() {
         startNewRound();
       } else if (phase === 'RESULT_WIN' || phase === 'RESULT_LOSE') {
         sfx.play('select');
+        if (phase === 'RESULT_WIN' && hasNextStage()) {
+          selectedStageIdx += 1;
+        }
         startNewRound();
       } else if (phase === 'PLAYING' && !spaceHeld) {
         spaceHeld = true;
@@ -1327,12 +1472,14 @@ function startApp() {
     worldTime += dt;
     charBounce = Math.max(0, charBounce - dt * 4.5);
     player.shieldFlash = Math.max(0, player.shieldFlash - dt * 2.2);
+    player.reviveFlash = Math.max(0, player.reviveFlash - dt * 2.4);
 
     for (const c of clouds) {
       c.x += c.speed * dt;
       if (c.x > W + 150) c.x = -150;
     }
 
+    const activePlay = phase === 'PLAYING' || phase === 'REVIVING';
     for (const p of platforms) {
       if (p.spawnAnim < 1) {
         p.spawnAnim = Math.min(1, p.spawnAnim + dt * 4.2);
@@ -1342,14 +1489,14 @@ function startApp() {
       } else {
         p.pressOffset = 0;
       }
-      if (p.moving && phase === 'PLAYING' && p.id !== currentPlatformId) {
+      if (p.moving && activePlay && p.id !== currentPlatformId) {
         const offset = Math.sin(worldTime * p.moveSpeed + p.movePhase) * p.moveAmp;
         p.wx = p.baseWx + offset * 0.707;
         p.wz = p.baseWz - offset * 0.707;
       }
     }
 
-    if (phase === 'PLAYING') {
+    if (activePlay) {
       elapsedTime += dt;
       if (mode === 'challenge') {
         timeRemaining = Math.max(0, timeRemaining - dt);
@@ -1388,6 +1535,30 @@ function startApp() {
         player.scaleX = 1 + bounce - breath * 0.5;
         player.scaleY = 1 - bounce + breath;
         player.tilt = damp(player.tilt, 0, 0.06, dt);
+      }
+    } else if (phase === 'REVIVING') {
+      player.reviveTimer += dt;
+      player.fallVy += 1100 * dt;
+      player.wy -= player.fallVy * dt;
+      player.tilt += 3.8 * dt * player.fallTiltDir;
+      player.scaleX = 1;
+      player.scaleY = 1;
+      if (player.reviveTimer >= GAME_CONFIG.rules.reviveDurationSeconds) {
+        const cur = findPlatform(currentPlatformId);
+        if (cur) {
+          player.wx = cur.wx;
+          player.wz = cur.wz;
+          cur.pressOffset = 8;
+          spawnRipple(cur.wx, cur.wz, cur.radius * 1.2, '#FF8FAB', 4, 0.45);
+        }
+        player.wy = 0;
+        player.tilt = 0;
+        player.scaleX = 1;
+        player.scaleY = 1;
+        player.landingBounce = 1.0;
+        player.reviveFlash = 1.0;
+        phase = 'PLAYING';
+        sfx.play('land');
       }
     } else if (phase === 'FALLING') {
       player.fallTimer += dt;
@@ -1683,7 +1854,9 @@ function startApp() {
 
       drawItemIcon(ctx, plat.item.type, ix, iy, 14);
 
-      // 泡泡上方简短 2 字标签，一眼识别道具用途
+      // 泡泡上方简短标签，一眼识别道具用途（沙漏加时随关卡动态显示秒数）
+      const tagLabel =
+        plat.item.type === 'time' ? `+${getStage().timeBonusSeconds}秒` : meta.label;
       const tagW = 58;
       const tagH = 22;
       ctx.fillStyle = meta.color;
@@ -1693,7 +1866,7 @@ function startApp() {
       ctx.font = `bold 14px ${FONT_FAMILY}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(meta.label, ix, iy - 35);
+      ctx.fillText(tagLabel, ix, iy - 35);
       ctx.restore();
     }
   };
@@ -1713,10 +1886,11 @@ function startApp() {
     let ringLabel = '';
     if (nxt && isPointInsidePlatform(traj.endWx, traj.endWz, nxt, buffs.magnet > 0 ? 1.14 : 1.0)) {
       const distToCenter = Math.hypot(traj.endWx - nxt.wx, traj.endWz - nxt.wz);
-      const pRatio =
-        buffs.magnet > 0
-          ? GAME_CONFIG.scoring.magnetPerfectRatio
+      const basePerfect =
+        mode === 'challenge'
+          ? getStage().perfectRadiusRatio
           : GAME_CONFIG.scoring.perfectRadiusRatio;
+      const pRatio = buffs.magnet > 0 ? GAME_CONFIG.scoring.magnetPerfectRatio : basePerfect;
       if (distToCenter <= nxt.radius * pRatio) {
         guideColor = '#F5B041';
         ringLabel = '完美';
@@ -1869,12 +2043,13 @@ function startApp() {
 
   const drawGameplayCharacter = () => {
     const cur = findPlatform(currentPlatformId);
+    const isFallingAnim = phase === 'FALLING' || phase === 'REVIVING';
     const press = !player.jumping && phase === 'PLAYING' && cur ? cur.pressOffset : 0;
     const groundPos = projectToScreen(player.wx, player.wz, -press);
     const airPos = projectToScreen(player.wx, player.wz, player.wy - press);
     const shadowScale = clamp(1 - Math.max(0, player.wy) / 340, 0.38, 1);
 
-    if (phase !== 'FALLING') {
+    if (!isFallingAnim) {
       ctx.save();
       ctx.fillStyle = 'rgba(71, 59, 53, 0.22)';
       drawEllipseFill(ctx, groundPos.x, groundPos.y + 2, 34 * shadowScale, 16 * shadowScale);
@@ -1882,7 +2057,7 @@ function startApp() {
     }
 
     // 若持有泳圈护盾，在角色周围绘制柔和浅青守护光环
-    if (buffs.shield > 0 && phase !== 'FALLING') {
+    if (buffs.shield > 0 && !isFallingAnim) {
       ctx.save();
       const pulse = 1 + Math.sin(worldTime * 4.5) * 0.05;
       ctx.strokeStyle = 'rgba(52, 179, 138, 0.55)';
@@ -1891,6 +2066,19 @@ function startApp() {
       ctx.beginPath();
       ctx.arc(airPos.x, airPos.y - 68, 66 * pulse, 0, TWO_PI);
       ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 闯关失足复活瞬间，柔和粉色光环提示已回到跳台
+    if (player.reviveFlash > 0 && phase === 'PLAYING') {
+      ctx.save();
+      ctx.globalAlpha = player.reviveFlash * 0.72;
+      ctx.strokeStyle = '#FF8FAB';
+      ctx.lineWidth = 4;
+      const r = 56 + (1 - player.reviveFlash) * 28;
+      ctx.beginPath();
+      ctx.arc(airPos.x, airPos.y - 66, r, 0, TWO_PI);
       ctx.stroke();
       ctx.restore();
     }
@@ -1907,7 +2095,7 @@ function startApp() {
       1,
     );
 
-    if (phase === 'FALLING') {
+    if (isFallingAnim) {
       ctx.save();
       ctx.fillStyle = '#FFFFFF';
       ctx.strokeStyle = '#E85D75';
@@ -2066,19 +2254,19 @@ function startApp() {
     ctx.fill();
     ctx.stroke();
 
+    const st = getStage();
+
     ctx.fillStyle = pal.goldAccent;
-    drawStarShape(ctx, scoreRect.x + 34, scoreRect.y + hudH * 0.5, 15, 7, 5);
+    drawStarShape(ctx, scoreRect.x + 32, scoreRect.y + hudH * 0.5, 14, 6.5, 5);
     ctx.fill();
 
     ctx.fillStyle = pal.inkDark;
-    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    const scoreText =
+      mode === 'challenge' ? `得分 ${score} / ${st.targetScore}` : `得分 ${score}`;
+    ctx.font = `bold ${mode === 'challenge' && st.targetScore >= 100 ? 24 : 26}px ${FONT_FAMILY}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const scoreText =
-      mode === 'challenge'
-        ? `得分 ${score} / ${GAME_CONFIG.rules.challengeTargetScore}`
-        : `得分 ${score}`;
-    ctx.fillText(scoreText, scoreRect.x + 60, scoreRect.y + hudH * 0.5 + 1);
+    ctx.fillText(scoreText, scoreRect.x + 56, scoreRect.y + hudH * 0.5 + 1);
     ctx.restore();
 
     // 右侧胶囊：闯关显示剩余倒计时 / 无尽显示历史最高分
@@ -2151,6 +2339,28 @@ function startApp() {
       ctx.restore();
     }
 
+    // 闯关模式第二行：紧凑关卡难度徽章（含失足扣分提示）
+    if (mode === 'challenge') {
+      const badgeText = `第 ${st.stageNum} 关 · ${st.name} · 失足 -${st.fallPenalty} 分`;
+      const bw = 278;
+      const bh = 36;
+      const bx = (W - bw) * 0.5;
+      const by = 104;
+      ctx.save();
+      ctx.fillStyle = st.tint;
+      ctx.strokeStyle = st.accent;
+      ctx.lineWidth = 2;
+      traceRoundedRect(ctx, bx, by, bw, bh, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = st.accent;
+      ctx.font = `bold 18px ${FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, W * 0.5, by + bh * 0.5 + 1);
+      ctx.restore();
+    }
+
     // 活跃道具 Buff 胶囊条（仅持有道具时显示，干净清爽）
     const activeBuffs = [];
     if (buffs.aim > 0) activeBuffs.push({ type: 'aim', text: `瞄准线 ×${buffs.aim}` });
@@ -2164,7 +2374,7 @@ function startApp() {
       const gap = 10;
       const totalW = activeBuffs.length * chipW + (activeBuffs.length - 1) * gap;
       let cx = (W - totalW) * 0.5;
-      const cy = 108;
+      const cy = mode === 'challenge' ? 150 : 108;
 
       for (const b of activeBuffs) {
         const meta = ITEM_META[b.type];
@@ -2212,11 +2422,12 @@ function startApp() {
   };
 
   // --------------------------------------------------------------------------
-  // 网页版首屏（双模式切换 + 成员选择 + 道具提示）
+  // 网页版首屏（双模式切换 + 5 档自选关卡 + 成员选择 + 道具提示）
   // --------------------------------------------------------------------------
   const drawCharSelectScreen = () => {
     const pal = GAME_CONFIG.palette;
     const spec = GAME_CONFIG.characters[selectedCharIdx];
+    const st = getStage();
 
     // 左上角「← 猫猫小站」返回目录页按钮
     const hb = uiRects.homeBtn;
@@ -2224,7 +2435,7 @@ function startApp() {
     ctx.fillStyle = pal.cardBg;
     ctx.strokeStyle = pal.cardBorder;
     ctx.lineWidth = 2.2;
-    traceRoundedRect(ctx, hb.x, hb.y, hb.w, hb.h, 26);
+    traceRoundedRect(ctx, hb.x, hb.y, hb.w, hb.h, 25);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = pal.inkDark;
@@ -2241,24 +2452,24 @@ function startApp() {
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `bold 54px ${FONT_FAMILY}`;
+    ctx.font = `bold 52px ${FONT_FAMILY}`;
     ctx.lineWidth = 10;
     ctx.strokeStyle = '#FFFFFF';
-    ctx.strokeText(GAME_CONFIG.gameTitle, W * 0.5, 146);
+    ctx.strokeText(GAME_CONFIG.gameTitle, W * 0.5, 132);
     ctx.fillStyle = pal.inkDark;
-    ctx.fillText(GAME_CONFIG.gameTitle, W * 0.5, 146);
+    ctx.fillText(GAME_CONFIG.gameTitle, W * 0.5, 132);
     ctx.restore();
 
     // 双模式切换分段控件（闯关模式 / 无尽模式）
     const switchX = 116;
-    const switchY = 196;
+    const switchY = 176;
     const switchW = 488;
-    const switchH = 70;
+    const switchH = 64;
     ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.strokeStyle = pal.cardBorder;
     ctx.lineWidth = 2.5;
-    traceRoundedRect(ctx, switchX, switchY, switchW, switchH, 35);
+    traceRoundedRect(ctx, switchX, switchY, switchW, switchH, 32);
     ctx.fill();
     ctx.stroke();
 
@@ -2277,7 +2488,7 @@ function startApp() {
       tabGrad.addColorStop(1, '#7D64F0');
     }
     ctx.fillStyle = tabGrad;
-    traceRoundedRect(ctx, activeRect.x, activeRect.y, activeRect.w, activeRect.h, 29);
+    traceRoundedRect(ctx, activeRect.x, activeRect.y, activeRect.w, activeRect.h, 26);
     ctx.fill();
 
     ctx.font = `bold 24px ${FONT_FAMILY}`;
@@ -2297,34 +2508,64 @@ function startApp() {
     );
     ctx.restore();
 
-    // 当前模式玩法轻提示胶囊
+    // 闯关模式：5 档自选难度关卡栏（简单 / 普通 / 困难 / 极难 / 挑战）
+    if (mode === 'challenge') {
+      for (let i = 0; i < uiRects.stageBtns.length; i++) {
+        const r = uiRects.stageBtns[i];
+        const stageItem = GAME_CONFIG.challengeStages[i];
+        const isSel = i === selectedStageIdx;
+        const cleared = Boolean(records.challengeStages[stageItem.id]?.cleared);
+
+        ctx.save();
+        ctx.fillStyle = isSel ? stageItem.accent : 'rgba(255, 255, 255, 0.90)';
+        ctx.strokeStyle = isSel ? stageItem.accent : pal.cardBorder;
+        ctx.lineWidth = isSel ? 3 : 2;
+        traceRoundedRect(ctx, r.x, r.y, r.w, r.h, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isSel ? '#FFFFFF' : pal.inkDark;
+        ctx.font = `bold 20px ${FONT_FAMILY}`;
+        const label = cleared ? `${stageItem.name} ✓` : stageItem.name;
+        ctx.fillText(label, r.x + r.w * 0.5, r.y + 21);
+
+        ctx.fillStyle = isSel ? 'rgba(255, 255, 255, 0.92)' : pal.inkMuted;
+        ctx.font = `bold 14px ${FONT_FAMILY}`;
+        ctx.fillText(`${stageItem.targetScore}分 · ${stageItem.timeLimitSeconds}s`, r.x + r.w * 0.5, r.y + 42);
+        ctx.restore();
+      }
+    }
+
+    // 当前模式/关卡玩法轻提示胶囊
     const tipText =
       mode === 'challenge'
-        ? `长按蓄力松手跳 · ${GAME_CONFIG.rules.challengeTimeLimitSeconds}秒内达${GAME_CONFIG.rules.challengeTargetScore}分通关`
-        : '长按蓄力松手跳 · 收集道具冲击无尽高分';
-    const tipW = 516;
-    const tipH = 42;
+        ? `${st.timeLimitSeconds}秒内达${st.targetScore}分通关 · 失足扣${st.fallPenalty}分原地复活`
+        : '长按蓄力松手跳 · 失足即结算 · 收集道具冲击无尽高分';
+    const tipW = 608;
+    const tipH = 40;
     const tipX = (W - tipW) * 0.5;
-    const tipY = 280;
+    const tipY = mode === 'challenge' ? 320 : 262;
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
-    ctx.strokeStyle = '#EFE5DC';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+    ctx.strokeStyle = mode === 'challenge' ? st.accent : '#EFE5DC';
     ctx.lineWidth = 2;
-    traceRoundedRect(ctx, tipX, tipY, tipW, tipH, 21);
+    traceRoundedRect(ctx, tipX, tipY, tipW, tipH, 20);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = pal.inkDark;
-    ctx.font = `bold 21px ${FONT_FAMILY}`;
+    ctx.font = `bold 20px ${FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(tipText, W * 0.5, tipY + tipH * 0.5 + 1);
     ctx.restore();
 
-    // 中央展示舞台卡片（Y=340..692）
+    // 中央展示舞台卡片（闯关模式让出选关栏高度，无尽模式更舒展）
     const stageX = 86;
-    const stageY = 340;
+    const stageY = mode === 'challenge' ? 374 : 322;
     const stageW = W - 172;
-    const stageH = 352;
+    const stageH = mode === 'challenge' ? 308 : 360;
     ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.strokeStyle = '#FFFFFF';
@@ -2333,24 +2574,44 @@ function startApp() {
     ctx.fill();
     ctx.stroke();
 
+    // 闯关模式舞台左上角：当前关卡徽章
+    if (mode === 'challenge') {
+      const lw = 144;
+      const lh = 34;
+      const lx = stageX + 18;
+      const ly = stageY + 18;
+      ctx.fillStyle = st.tint;
+      ctx.strokeStyle = st.accent;
+      ctx.lineWidth = 1.8;
+      traceRoundedRect(ctx, lx, ly, lw, lh, 17);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = st.accent;
+      ctx.font = `bold 18px ${FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`第 ${st.stageNum} 关 · ${st.name}`, lx + lw * 0.5, ly + lh * 0.5 + 1);
+    }
+
     // 若已有纪录，在舞台卡片右上角展示轻量纪录徽章
+    const stageRec = records.challengeStages[st.id];
     const recText =
       mode === 'challenge'
-        ? records.challengeBestTime !== null
-          ? `最快 ${records.challengeBestTime.toFixed(1)}s`
+        ? stageRec?.cleared && stageRec.bestTime !== null
+          ? `最快 ${stageRec.bestTime.toFixed(1)}s`
           : ''
         : records.endlessBest > 0
           ? `最高 ${records.endlessBest} 分`
           : '';
     if (recText) {
       const rw = 148;
-      const rh = 36;
+      const rh = 34;
       const rx = stageX + stageW - rw - 18;
       const ry = stageY + 18;
       ctx.fillStyle = '#FFF7E0';
       ctx.strokeStyle = '#F6D379';
       ctx.lineWidth = 1.8;
-      traceRoundedRect(ctx, rx, ry, rw, rh, 18);
+      traceRoundedRect(ctx, rx, ry, rw, rh, 17);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#C87812';
@@ -2361,41 +2622,43 @@ function startApp() {
     }
 
     // 柔和底盘
+    const baseY = stageY + stageH - 92;
     ctx.fillStyle = spec.tint;
-    drawEllipseFill(ctx, W * 0.5, 594, 136, 38);
+    drawEllipseFill(ctx, W * 0.5, baseY, 132, 36);
     ctx.strokeStyle = spec.accent;
     ctx.globalAlpha = 0.35;
     ctx.lineWidth = 3;
-    drawEllipseStroke(ctx, W * 0.5, 594, 136, 38);
+    drawEllipseStroke(ctx, W * 0.5, baseY, 132, 36);
     ctx.restore();
 
     // 中央预览立绘
     const popScale = 1 + Math.sin(charBounce * Math.PI) * 0.1;
     const breathY = Math.sin(worldTime * 3.1) * 5;
+    const spriteH = mode === 'challenge' ? 202 : 228;
     drawCharacterSprite(
       selectedCharIdx,
       W * 0.5,
-      596 + breathY,
-      230,
+      baseY + 2 + breathY,
+      spriteH,
       popScale,
       popScale,
       0,
       true,
-      1.1,
-      290,
+      1.05,
+      280,
     );
 
     // 成员名称胶囊
-    const badgeW = 156;
-    const badgeH = 44;
+    const badgeW = 152;
+    const badgeH = 42;
     const badgeX = (W - badgeW) * 0.5;
-    const badgeY = 626;
+    const badgeY = stageY + stageH - 60;
     ctx.save();
     ctx.fillStyle = spec.accent;
-    traceRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 22);
+    traceRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 21);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    ctx.font = `bold 25px ${FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(spec.name, W * 0.5, badgeY + badgeH * 0.5 + 1);
@@ -2404,10 +2667,10 @@ function startApp() {
     // “选择成员”标签
     ctx.save();
     ctx.fillStyle = pal.inkMuted;
-    ctx.font = `bold 24px ${FONT_FAMILY}`;
+    ctx.font = `bold 23px ${FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('选择成员', W * 0.5, 734);
+    ctx.fillText('选择成员', W * 0.5, 718);
     ctx.restore();
 
     // 5 张成员卡片
@@ -2448,16 +2711,16 @@ function startApp() {
 
     ctx.save();
     ctx.fillStyle = mode === 'challenge' ? pal.primaryBtnShadow : 'rgba(125, 100, 240, 0.28)';
-    traceRoundedRect(ctx, btn.x, btn.y + 8, btn.w, btn.h, 48);
+    traceRoundedRect(ctx, btn.x, btn.y + 8, btn.w, btn.h, 47);
     ctx.fill();
 
     ctx.fillStyle = btnGrad;
-    traceRoundedRect(ctx, btn.x, btn.y, btn.w, btn.h, 48);
+    traceRoundedRect(ctx, btn.x, btn.y, btn.w, btn.h, 47);
     ctx.fill();
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
     ctx.lineWidth = 3;
-    traceRoundedRect(ctx, btn.x + 3, btn.y + 3, btn.w - 6, btn.h - 6, 45);
+    traceRoundedRect(ctx, btn.x + 3, btn.y + 3, btn.w - 6, btn.h - 6, 44);
     ctx.stroke();
 
     ctx.fillStyle = '#FFFFFF';
@@ -2473,23 +2736,26 @@ function startApp() {
       mode === 'challenge'
         ? '局内道具：瞄准线 · 双倍分 · 泳圈盾 · 加时沙漏'
         : '局内道具：瞄准线 · 双倍分 · 泳圈盾 · 精准磁吸';
-    ctx.fillText(itemHint, W * 0.5, 1126);
+    ctx.fillText(itemHint, W * 0.5, 1104);
     ctx.restore();
   };
 
   // --------------------------------------------------------------------------
-  // 居中结算弹窗（同时适配闯关模式与无尽模式）
+  // 居中结算弹窗（同时适配多关卡闯关模式与无尽模式）
   // --------------------------------------------------------------------------
   const drawResultModal = () => {
     const pal = GAME_CONFIG.palette;
     const isWin = phase === 'RESULT_WIN';
     const isEndless = mode === 'endless';
+    const st = getStage();
+    const canAdvance = isWin && hasNextStage();
+    const nextStage = canAdvance ? GAME_CONFIG.challengeStages[selectedStageIdx + 1] : null;
 
     let title = '掉下去啦';
     let themeColor = pal.urgentRed;
     let bannerBg = '#FFF0F3';
     if (isWin) {
-      title = '挑战成功';
+      title = canAdvance ? '挑战成功' : '全关制霸！';
       themeColor = pal.winMint;
       bannerBg = '#E8FAF3';
     } else if (isEndless) {
@@ -2505,7 +2771,7 @@ function startApp() {
     ctx.fillRect(0, 0, W, H);
 
     const cardW = 540;
-    const cardH = 590;
+    const cardH = 602;
     const cardX = (W - cardW) * 0.5;
     const cardY = (H - cardH) * 0.5;
 
@@ -2521,20 +2787,27 @@ function startApp() {
     ctx.stroke();
 
     ctx.fillStyle = bannerBg;
-    traceRoundedRect(ctx, cardX + 14, cardY + 14, cardW - 28, 106, 28);
+    traceRoundedRect(ctx, cardX + 14, cardY + 14, cardW - 28, 112, 28);
     ctx.fill();
 
     ctx.fillStyle = themeColor;
-    ctx.font = `bold 42px ${FONT_FAMILY}`;
+    ctx.font = `bold 40px ${FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(title, W * 0.5, cardY + 68);
+    ctx.fillText(title, W * 0.5, isEndless ? cardY + 70 : cardY + 56);
+
+    // 闯关模式在标题下方显示当前关卡标签
+    if (!isEndless) {
+      ctx.fillStyle = st.accent;
+      ctx.font = `bold 20px ${FONT_FAMILY}`;
+      ctx.fillText(`第 ${st.stageNum} 关 · ${st.name}`, W * 0.5, cardY + 98);
+    }
 
     // 选中成员立绘
-    drawCharacterSprite(selectedCharIdx, W * 0.5, cardY + 232, 114, 1, 1, 0, true, 0.72, 140);
+    drawCharacterSprite(selectedCharIdx, W * 0.5, cardY + 236, 110, 1, 1, 0, true, 0.72, 136);
 
     // 两格核心数据
-    const statY = cardY + 252;
+    const statY = cardY + 256;
     const statW = 224;
     const statH = 88;
     const leftStatX = cardX + 36;
@@ -2549,7 +2822,7 @@ function startApp() {
           {
             x: leftStatX,
             label: '本局得分',
-            value: `${score} / ${GAME_CONFIG.rules.challengeTargetScore}`,
+            value: `${score} / ${st.targetScore}`,
           },
           { x: rightStatX, label: '本局用时', value: `${finalElapsedTime.toFixed(1)} 秒` },
         ];
@@ -2569,21 +2842,22 @@ function startApp() {
       ctx.fillText(box.label, box.x + statW * 0.5, statY + 28);
 
       ctx.fillStyle = pal.inkDark;
-      ctx.font = `bold 30px ${FONT_FAMILY}`;
+      ctx.font = `bold 29px ${FONT_FAMILY}`;
       ctx.fillText(box.value, box.x + statW * 0.5, statY + 62);
     }
 
-    // 紧凑附加统计行（跳数与最长连跳）
+    // 紧凑附加统计行（跳数、连跳、闯关失足次数）
     ctx.fillStyle = pal.inkMuted;
-    ctx.font = `19px ${FONT_FAMILY}`;
+    ctx.font = `18px ${FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const subSummary = isWin && isNewRecord
-      ? `🎉 新最快通关纪录！成功 ${successfulJumps} 跳 · 最高连跳 ×${maxCombo}`
-      : `成功 ${successfulJumps} 跳 · 最高连跳 ×${maxCombo}`;
+    const baseStatsText = isEndless
+      ? `成功 ${successfulJumps} 跳 · 最高连跳 ×${maxCombo}`
+      : `成功 ${successfulJumps} 跳 · 连跳 ×${maxCombo} · 失足 ${fallCount} 次`;
+    const subSummary = isWin && isNewRecord ? `🎉 新纪录！${baseStatsText}` : baseStatsText;
     ctx.fillText(subSummary, W * 0.5, statY + statH + 22);
 
-    // 主按钮：再来一次
+    // 主按钮：通关且有下一关时为「下一关（XX）」，其余为「再来一次」
     const retry = uiRects.retryBtn;
     const retryGrad = ctx.createLinearGradient(retry.x, retry.y, retry.x, retry.y + retry.h);
     if (isWin) {
@@ -2602,27 +2876,36 @@ function startApp() {
       : isEndless
         ? 'rgba(125, 100, 240, 0.28)'
         : pal.primaryBtnShadow;
-    traceRoundedRect(ctx, retry.x, retry.y + 6, retry.w, retry.h, 42);
+    traceRoundedRect(ctx, retry.x, retry.y + 6, retry.w, retry.h, 41);
     ctx.fill();
 
     ctx.fillStyle = retryGrad;
-    traceRoundedRect(ctx, retry.x, retry.y, retry.w, retry.h, 42);
+    traceRoundedRect(ctx, retry.x, retry.y, retry.w, retry.h, 41);
     ctx.fill();
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 32px ${FONT_FAMILY}`;
-    ctx.fillText('再来一次', retry.x + retry.w * 0.5, retry.y + retry.h * 0.5 + 1);
+    ctx.font = `bold 30px ${FONT_FAMILY}`;
+    const mainBtnText = canAdvance && nextStage ? `下一关（${nextStage.name}）` : '再来一次';
+    ctx.fillText(mainBtnText, retry.x + retry.w * 0.5, retry.y + retry.h * 0.5 + 1);
 
-    // 底部并排次按钮：选择成员 | 猫猫小站
-    for (const [rect, text] of [
-      [uiRects.reselectBtn, '选择成员'],
-      [uiRects.resultHomeBtn, '猫猫小站'],
-    ]) {
+    // 底部次按钮行
+    const secondaryPairs = canAdvance
+      ? [
+          [uiRects.winReplayBtn, '重玩本关'],
+          [uiRects.winReselectBtn, '选择关卡'],
+          [uiRects.winHomeBtn, '猫猫小站'],
+        ]
+      : [
+          [uiRects.reselectBtn, isEndless ? '选择成员' : '选择关卡'],
+          [uiRects.resultHomeBtn, '猫猫小站'],
+        ];
+
+    for (const [rect, text] of secondaryPairs) {
       ctx.fillStyle = pal.secondaryBtnBg;
-      traceRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, 30);
+      traceRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, 29);
       ctx.fill();
       ctx.fillStyle = pal.inkDark;
-      ctx.font = `bold 23px ${FONT_FAMILY}`;
+      ctx.font = `bold ${canAdvance ? 21 : 23}px ${FONT_FAMILY}`;
       ctx.fillText(text, rect.x + rect.w * 0.5, rect.y + rect.h * 0.5 + 1);
     }
 

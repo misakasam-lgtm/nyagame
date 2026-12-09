@@ -17,17 +17,133 @@ export const GAME_CONFIG = {
     maxDpr: 3,
   },
 
-  /** 闯关模式 & 无尽模式核心规则 */
+  /** 闯关模式 & 无尽模式通用规则 */
   rules: {
-    /** 闯关模式目标通关分数 */
-    challengeTargetScore: 30,
-    /** 闯关模式倒计时（秒） */
-    challengeTimeLimitSeconds: 50,
     /** 倒计时最后几秒开启紧急珊瑚红脉冲提醒 */
     urgentCountdownSeconds: 10,
-    /** 跌落动画时长（秒），结束后弹出结算卡片 */
+    /** 无尽模式跌落动画时长（秒），结束后弹出结算卡片 */
     fallDurationSeconds: 0.48,
+    /** 闯关模式失足复活时长（秒），期间扣分后回到当前跳台继续计时 */
+    reviveDurationSeconds: 0.42,
   },
+
+  /**
+   * 闯关模式 5 大自选难度关卡配置（可自由调整目标分数、限时、失足扣分与地形强度）
+   * - 闯关模式失足不会直接判负，而是扣除 fallPenalty 分并在当前跳台复活，最终由倒计时决定胜负
+   * - 极难 / 挑战难度要求稳定连跳（×2～×5）与合理利用瞄准线/双倍道具，几乎不容多次失误
+   */
+  challengeStages: [
+    {
+      id: 'easy',
+      stageNum: 1,
+      name: '简单',
+      targetScore: 20,
+      timeLimitSeconds: 45,
+      fallPenalty: 2,
+      narrowStartScore: 8,
+      narrowChance: 0.08,
+      narrowMinRadius: 52,
+      narrowMaxRadius: 60,
+      movingStartScore: 10,
+      movingChance: 0.08,
+      movingSpeedMult: 0.85,
+      gapMaxBonus: 0,
+      perfectRadiusRatio: 0.29,
+      itemSpawnChance: 0.4,
+      itemPityGap: 3,
+      timeBonusSeconds: 6,
+      accent: '#34B38A',
+      tint: '#E8FAF3',
+    },
+    {
+      id: 'normal',
+      stageNum: 2,
+      name: '普通',
+      targetScore: 50,
+      timeLimitSeconds: 65,
+      fallPenalty: 3,
+      narrowStartScore: 5,
+      narrowChance: 0.2,
+      narrowMinRadius: 48,
+      narrowMaxRadius: 57,
+      movingStartScore: 6,
+      movingChance: 0.22,
+      movingSpeedMult: 1.0,
+      gapMaxBonus: 14,
+      perfectRadiusRatio: 0.27,
+      itemSpawnChance: 0.34,
+      itemPityGap: 4,
+      timeBonusSeconds: 5,
+      accent: '#3B9EFF',
+      tint: '#E8F4FF',
+    },
+    {
+      id: 'hard',
+      stageNum: 3,
+      name: '困难',
+      targetScore: 80,
+      timeLimitSeconds: 75,
+      fallPenalty: 4,
+      narrowStartScore: 4,
+      narrowChance: 0.3,
+      narrowMinRadius: 45,
+      narrowMaxRadius: 54,
+      movingStartScore: 4,
+      movingChance: 0.32,
+      movingSpeedMult: 1.12,
+      gapMaxBonus: 24,
+      perfectRadiusRatio: 0.26,
+      itemSpawnChance: 0.3,
+      itemPityGap: 4,
+      timeBonusSeconds: 4,
+      accent: '#F59E0B',
+      tint: '#FFF6DE',
+    },
+    {
+      id: 'extreme',
+      stageNum: 4,
+      name: '极难',
+      targetScore: 120,
+      timeLimitSeconds: 80,
+      fallPenalty: 6,
+      narrowStartScore: 2,
+      narrowChance: 0.42,
+      narrowMinRadius: 42,
+      narrowMaxRadius: 51,
+      movingStartScore: 3,
+      movingChance: 0.42,
+      movingSpeedMult: 1.24,
+      gapMaxBonus: 34,
+      perfectRadiusRatio: 0.245,
+      itemSpawnChance: 0.27,
+      itemPityGap: 5,
+      timeBonusSeconds: 3,
+      accent: '#F97316',
+      tint: '#FFF1E6',
+    },
+    {
+      id: 'challenge',
+      stageNum: 5,
+      name: '挑战',
+      targetScore: 165,
+      timeLimitSeconds: 85,
+      fallPenalty: 8,
+      narrowStartScore: 1,
+      narrowChance: 0.52,
+      narrowMinRadius: 40,
+      narrowMaxRadius: 49,
+      movingStartScore: 2,
+      movingChance: 0.5,
+      movingSpeedMult: 1.36,
+      gapMaxBonus: 42,
+      perfectRadiusRatio: 0.23,
+      itemSpawnChance: 0.24,
+      itemPityGap: 5,
+      timeBonusSeconds: 2,
+      accent: '#E85D75',
+      tint: '#FFF0F3',
+    },
+  ],
 
   /** 得分与中心精准连跳配置 */
   scoring: {
@@ -92,8 +208,8 @@ export const GAME_CONFIG = {
    * 道具系统配置
    * - aim    : 瞄准镜 —— 下 3 次跳跃蓄力时显示实时抛物线与落点瞄准线
    * - double : 双倍星光 —— 下 3 次成功落台得分翻倍
-   * - shield : 泳圈护盾 —— 失足跳空时自动救回当前平台 1 次
-   * - time   : 沙漏加时（仅闯关模式）—— 剩余时间 +6 秒
+   * - shield : 泳圈护盾 —— 失足跳空时自动救回当前平台 1 次（闯关免扣分，无尽免结算）
+   * - time   : 沙漏加时（仅闯关模式）—— 增加剩余时间（按关卡难度 +2～+6 秒）
    * - magnet : 精准磁铁（仅无尽模式）—— 下 3 跳扩大完美中心区并自动吸附微偏落点
    */
   items: {
