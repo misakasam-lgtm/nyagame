@@ -491,7 +491,7 @@
     <div id="lostPath" class="lost-path"></div>
 
     <div class="actions">
-      <a class="home-btn" href="https://rimineko.top">
+      <a class="home-btn" id="homeBtn" href="/">
         <span>🐾</span>
         <span>好呀，带我回主站</span>
       </a>
@@ -499,13 +499,19 @@
   </main>
 
   <footer class="footer-note">
-    <span>rimineko.top</span>
+    <span id="siteHost">rimineko.top</span>
     <span>·</span>
     <span>ฅ^•ﻌ•^ฅ</span>
   </footer>
 
   <script>
     (() => {
+      // 动态适配当前站点域名（各自返回自己的主站）
+      const host = window.location.host || "rimineko.top";
+      document.title = `404 - 没有这个域名喵？🐾 | ${host}`;
+      const siteHostEl = document.getElementById("siteHost");
+      if (siteHostEl) siteHostEl.textContent = host;
+
       // 显示当前迷路路径
       const lostPathEl = document.getElementById("lostPath");
       const currentPath = decodeURIComponent(window.location.pathname || "/");
