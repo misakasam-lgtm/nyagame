@@ -1,0 +1,203 @@
+:root {
+  --bg-top: #fffbf3;
+  --bg-mid: #eaf6ff;
+  --bg-bottom: #fdeff3;
+  --ink-dark: #473b35;
+  --ink-muted: #8b7d76;
+  --accent-pink: #ff7ba0;
+  --accent-mint: #34b38a;
+  --accent-sky: #68b5f5;
+  --card-border: #efe5dc;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(160deg, #fffaf0 0%, #e7f4ff 52%, #fdecf2 100%);
+  color: var(--ink-dark);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.web-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  opacity: 0.55;
+}
+
+.orb-1 {
+  width: 380px;
+  height: 380px;
+  top: -110px;
+  left: -80px;
+  background: #ffe3ec;
+}
+
+.orb-2 {
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  top: 24%;
+  background: #d8f1ff;
+}
+
+.orb-3 {
+  width: 360px;
+  height: 360px;
+  left: 16%;
+  bottom: -120px;
+  background: #fff1c9;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow: hidden;
+}
+
+#stage-wrap {
+  position: relative;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-top);
+  overflow: hidden;
+}
+
+@media (min-aspect-ratio: 10/16) {
+  #stage-wrap {
+    height: min(96dvh, calc(100vw * 16 / 9));
+    width: min(100vw, calc(96dvh * 9 / 16));
+    border-radius: 26px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 22px 60px rgba(130, 112, 128, 0.18), 0 6px 20px rgba(255, 139, 167, 0.12);
+  }
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* 浅色清爽预加载弹窗 */
+#loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(180deg, #fffbf3 0%, #eaf6ff 55%, #fdeff3 100%);
+  opacity: 1;
+  transition: opacity 0.32s ease;
+}
+
+#loader-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-card {
+  width: min(380px, 88vw);
+  padding: 32px 26px 28px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--card-border);
+  box-shadow: 0 18px 46px rgba(130, 112, 128, 0.14);
+  text-align: center;
+}
+
+.loader-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff0f4;
+  border: 1px solid #ffd5e0;
+  color: #e65c84;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.loader-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink-dark);
+  margin-bottom: 6px;
+}
+
+.loader-subtitle {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 22px;
+}
+
+.loader-bar-wrap {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #f5ede6;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.loader-bar-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8ba7 0%, #ffd166 50%, #5fd3a6 100%);
+  transition: width 0.15s ease-out;
+}
+
+.loader-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+#loader-percent {
+  color: #e65c84;
+  font-variant-numeric: tabular-nums;
+}

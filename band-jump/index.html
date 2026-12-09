@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#fffbf3" />
+  <title>乐队跳一跳 · NyaGame 猫猫游乐屋</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <div class="web-backdrop" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+  </div>
+
+  <div id="app">
+    <div id="stage-wrap">
+      <canvas id="game-canvas" aria-label="乐队跳一跳互动舞台"></canvas>
+    </div>
+
+    <!-- 浅色清爽加载门禁：全部角色贴图解码完成后自动进入 -->
+    <div id="loader-overlay" role="dialog" aria-modal="true" aria-label="资源加载中">
+      <div class="loader-card">
+        <div class="loader-badge">🐾 NYAGAME · 乐队跳一跳</div>
+        <h1 class="loader-title">乐队跳一跳</h1>
+        <p class="loader-subtitle">泳圈跳台布置中，马上开跳 ♪</p>
+
+        <div class="loader-bar-wrap">
+          <div id="loader-bar-fill" class="loader-bar-fill"></div>
+        </div>
+        <div class="loader-stats">
+          <span id="loader-status">正在加载成员立绘...</span>
+          <span id="loader-percent">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/game.js?v=1"></script>
+</body>
+</html>
