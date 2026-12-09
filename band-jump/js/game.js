@@ -417,11 +417,9 @@ function startApp() {
     charCards: [],
     startBtn: { x: 150, y: 956, w: 420, h: 94 },
     retryBtn: { x: 160, y: 724, w: 400, h: 82 },
-    reselectBtn: { x: 160, y: 826, w: 192, h: 60 },
-    resultHomeBtn: { x: 368, y: 826, w: 192, h: 60 },
-    winReplayBtn: { x: 126, y: 826, w: 148, h: 58 },
-    winReselectBtn: { x: 286, y: 826, w: 148, h: 58 },
-    winHomeBtn: { x: 446, y: 826, w: 148, h: 58 },
+    reselectBtn: { x: 160, y: 826, w: 400, h: 60 },
+    winReplayBtn: { x: 160, y: 826, w: 192, h: 60 },
+    winReselectBtn: { x: 368, y: 826, w: 192, h: 60 },
   };
 
   const computeStageBtnRects = () => {
@@ -1330,22 +1328,10 @@ function startApp() {
           enterCharSelect();
           return;
         }
-        if (pointInRect(x, y, uiRects.winHomeBtn)) {
-          sfx.play('select');
-          window.location.href = GAME_CONFIG.homeHref;
-          return;
-        }
-      } else {
-        if (pointInRect(x, y, uiRects.reselectBtn)) {
-          sfx.play('select');
-          enterCharSelect();
-          return;
-        }
-        if (pointInRect(x, y, uiRects.resultHomeBtn)) {
-          sfx.play('select');
-          window.location.href = GAME_CONFIG.homeHref;
-          return;
-        }
+      } else if (pointInRect(x, y, uiRects.reselectBtn)) {
+        sfx.play('select');
+        enterCharSelect();
+        return;
       }
       return;
     }
@@ -2888,24 +2874,20 @@ function startApp() {
     const mainBtnText = canAdvance && nextStage ? `下一关（${nextStage.name}）` : '再来一次';
     ctx.fillText(mainBtnText, retry.x + retry.w * 0.5, retry.y + retry.h * 0.5 + 1);
 
-    // 底部次按钮行
+    // 底部次按钮行（仅保留「再来一次 / 选择成员」，不出现返回猫猫小站）
     const secondaryPairs = canAdvance
       ? [
-          [uiRects.winReplayBtn, '重玩本关'],
-          [uiRects.winReselectBtn, '选择关卡'],
-          [uiRects.winHomeBtn, '猫猫小站'],
+          [uiRects.winReplayBtn, '再来一次'],
+          [uiRects.winReselectBtn, '选择成员'],
         ]
-      : [
-          [uiRects.reselectBtn, isEndless ? '选择成员' : '选择关卡'],
-          [uiRects.resultHomeBtn, '猫猫小站'],
-        ];
+      : [[uiRects.reselectBtn, '选择成员']];
 
     for (const [rect, text] of secondaryPairs) {
       ctx.fillStyle = pal.secondaryBtnBg;
-      traceRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, 29);
+      traceRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, 30);
       ctx.fill();
       ctx.fillStyle = pal.inkDark;
-      ctx.font = `bold ${canAdvance ? 21 : 23}px ${FONT_FAMILY}`;
+      ctx.font = `bold 24px ${FONT_FAMILY}`;
       ctx.fillText(text, rect.x + rect.w * 0.5, rect.y + rect.h * 0.5 + 1);
     }
 
