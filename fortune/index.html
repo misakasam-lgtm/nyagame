@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#fff6fa" />
+  <title>占卜 · NyaGame 猫猫游乐屋</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <!-- 柔和浅色氛围背景与轻量漂浮花瓣星光 -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <canvas id="petal-canvas" class="petal-canvas"></canvas>
+  </div>
+
+  <main class="fortune-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <a class="back-pill" href="../" aria-label="返回猫猫游乐屋导航页">
+        <span class="back-arrow">←</span>
+        <span>猫猫游乐屋</span>
+      </a>
+      <div class="date-pill" id="today-date-pill" aria-label="今日日期">
+        <span class="date-dot">✦</span>
+        <span id="today-date-text">----/--/--</span>
+      </div>
+    </header>
+
+    <!-- 流程进度条（在追问与解签阶段展示） -->
+    <nav id="step-tracker" class="step-tracker is-hidden" aria-label="占卜进度">
+      <div class="step-item" data-step="1">
+        <span class="step-num">壹</span>
+        <span class="step-label">立问</span>
+      </div>
+      <span class="step-line" aria-hidden="true"></span>
+      <div class="step-item" data-step="2">
+        <span class="step-num">贰</span>
+        <span class="step-label">追问</span>
+      </div>
+      <span class="step-line" aria-hidden="true"></span>
+      <div class="step-item" data-step="3">
+        <span class="step-num">叁</span>
+        <span class="step-label">解签</span>
+      </div>
+    </nav>
+
+    <!-- ================= 阶段一：首页随机迎客 + 问题输入 ================= -->
+    <section id="view-home" class="stage-view is-active" aria-label="今日占卜入口">
+      <div class="brand-header">
+        <span class="brand-kicker">✦ STARLIGHT SHRINE · 每日一念 ✦</span>
+        <h1 class="brand-title">少女乐队占卜屋</h1>
+      </div>
+
+      <!-- 首页每次打开随机出现一位角色，带入场与呼吸漂浮动效 -->
+      <div class="hero-showcase" id="home-showcase">
+        <div class="showcase-speech" id="home-greeting-bubble">
+          <div class="showcase-speaker">
+            <span class="speaker-dot" aria-hidden="true"></span>
+            <span id="home-char-name">迎客少女</span>
+            <span class="speaker-band" id="home-char-band"></span>
+          </div>
+          <p class="showcase-text" id="home-char-greeting">正在整理今天的签筒……</p>
+        </div>
+
+        <div class="showcase-stage" id="home-sprite-stage" role="button" tabindex="0" aria-label="点击与迎客角色互动">
+          <div class="sprite-halo" aria-hidden="true"></div>
+          <div class="sprite-sparkles" aria-hidden="true">
+            <span class="sp sp-1">✦</span>
+            <span class="sp sp-2">✧</span>
+            <span class="sp sp-3">❀</span>
+          </div>
+          <img
+            id="home-char-img"
+            class="showcase-sprite"
+            src=""
+            alt="今日迎客角色立绘"
+            decoding="async"
+          />
+        </div>
+      </div>
+
+      <!-- 简约占卜输入卡 -->
+      <form id="question-form" class="glass-card input-card" novalidate>
+        <label class="input-label" for="question-input">
+          <span class="label-icon">🔮</span>
+          <span>今天想占卜什么事？</span>
+        </label>
+
+        <div class="input-row">
+          <input
+            id="question-input"
+            class="fortune-input"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            enterkeyhint="go"
+            placeholder="例如：今天运气怎么样 / 表白会成功吗…"
+          />
+        </div>
+
+        <div class="quick-chips" aria-label="快捷占卜灵感">
+          <button type="button" class="quick-chip" data-q="今天的整体运势">今天的整体运势</button>
+          <button type="button" class="quick-chip" data-q="心里正在纠结的事">心里正在纠结的事</button>
+          <button type="button" class="quick-chip" data-q="最近会遇到好事吗">最近会遇到好事吗</button>
+        </div>
+
+        <p id="home-error" class="form-error" role="alert" aria-live="polite"></p>
+
+        <button type="submit" class="primary-btn" id="start-btn">
+          <span>诚心占卜</span>
+          <span class="btn-spark">✦</span>
+        </button>
+
+        <p class="fate-hint">
+          同日同问必遇同一见证人 · 41 位乐队成员静候你的心念
+        </p>
+      </form>
+    </section>
+
+    <!-- ================= 阶段二：锁定角色与三种形式追问 ================= -->
+    <section id="view-question" class="stage-view" aria-label="角色直觉追问" hidden>
+      <div class="witness-header">
+        <div class="witness-stage">
+          <div class="witness-halo" aria-hidden="true"></div>
+          <img
+            id="q-char-img"
+            class="witness-sprite"
+            src=""
+            alt="见证角色立绘"
+            decoding="async"
+          />
+        </div>
+
+        <div class="witness-meta">
+          <div class="meta-badges">
+            <span class="band-badge" id="q-char-band"></span>
+            <span class="type-badge" id="q-type-badge"></span>
+          </div>
+          <h2 class="witness-name" id="q-char-name"></h2>
+          <p class="asked-pill">
+            <span class="asked-tag">所问</span>
+            <span id="q-user-question"></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card question-card">
+        <div class="dialogue-quote" id="q-prompt-text"></div>
+
+        <!-- 形式 A：问答题 -->
+        <form id="answer-text-form" class="interaction-panel is-hidden" novalidate>
+          <div class="text-input-wrap">
+            <input
+              id="answer-text-input"
+              class="fortune-input"
+              type="text"
+              maxlength="16"
+              autocomplete="off"
+              enterkeyhint="done"
+              placeholder="凭第一直觉写下你的回答…"
+            />
+            <span id="answer-char-count" class="char-count">0/16</span>
+          </div>
+          <p id="answer-text-error" class="form-error" role="alert" aria-live="polite"></p>
+          <button type="submit" class="primary-btn">
+            <span>以此心念解签</span>
+            <span class="btn-spark">✦</span>
+          </button>
+        </form>
+
+        <!-- 形式 B：选项类 -->
+        <div id="answer-choice-panel" class="interaction-panel is-hidden" role="group" aria-label="直觉选项">
+          <div id="choice-list" class="choice-list"></div>
+        </div>
+
+        <!-- 形式 C：小游戏类（限时点击计数） -->
+        <div id="answer-tap-panel" class="interaction-panel is-hidden">
+          <div class="tap-hud">
+            <div class="tap-stat">
+              <span class="tap-stat-label">剩余时间</span>
+              <strong id="tap-timer-text" class="tap-stat-value">4.0s</strong>
+            </div>
+            <div class="tap-stat tap-stat-right">
+              <span class="tap-stat-label">当前点击</span>
+              <strong id="tap-count-text" class="tap-stat-value tap-count-accent">0 次</strong>
+            </div>
+          </div>
+
+          <div class="tap-progress-track" aria-hidden="true">
+            <div id="tap-progress-fill" class="tap-progress-fill"></div>
+          </div>
+
+          <button
+            type="button"
+            id="tap-pad"
+            class="tap-pad"
+            aria-label="限时点击互动区"
+          >
+            <span class="tap-pad-ripple-layer" id="tap-fx-layer" aria-hidden="true"></span>
+            <span class="tap-pad-title" id="tap-pad-title">点击开始！</span>
+            <span class="tap-pad-sub" id="tap-pad-sub">轻触此处即刻开始倒计时</span>
+          </button>
+
+          <div id="tap-done-box" class="tap-done-box is-hidden">
+            <p class="tap-locked-note" id="tap-locked-note">✦ 心念已锁定：0 次 ✦</p>
+            <button type="button" id="tap-confirm-btn" class="primary-btn">
+              <span>揭晓专属签文</span>
+              <span class="btn-spark">✦</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="cancel-question-btn" class="ghost-link-btn">
+        返回修改占卜问题
+      </button>
+    </section>
+
+    <!-- ================= 阶段三：解签结果与契约落款 ================= -->
+    <section id="view-result" class="stage-view" aria-label="占卜签文结果" hidden>
+      <article class="glass-card slip-card" id="slip-card">
+        <div class="slip-ribbon" aria-hidden="true">
+          <span>御神签 · 命运回响</span>
+        </div>
+
+        <!-- 星级与签位 -->
+        <div class="star-header">
+          <div id="res-stars" class="star-row" aria-label="幸运星级"></div>
+          <h2 id="res-rank" class="star-rank"></h2>
+          <span id="res-badge" class="star-badge"></span>
+        </div>
+
+        <!-- 见证角色与人设解签语 -->
+        <div class="res-witness-block">
+          <div class="res-sprite-wrap">
+            <div class="res-halo" aria-hidden="true"></div>
+            <img id="res-char-img" class="res-sprite" src="" alt="见证角色" decoding="async" />
+          </div>
+          <div class="res-speech-wrap">
+            <div class="res-char-head">
+              <strong id="res-char-name" class="res-char-name"></strong>
+              <span id="res-char-band" class="res-char-band"></span>
+            </div>
+            <p id="res-fortune-text" class="res-fortune-text"></p>
+          </div>
+        </div>
+
+        <!-- 所问之事 & 幸运小物 -->
+        <div class="res-detail-grid">
+          <div class="res-detail-item">
+            <span class="detail-label">所问之事</span>
+            <span id="res-question" class="detail-value"></span>
+          </div>
+          <div class="res-detail-item">
+            <span class="detail-label">今日幸运小物</span>
+            <span id="res-charm" class="detail-value"></span>
+          </div>
+        </div>
+
+        <!-- 强制展示：契约落款凭证 -->
+        <div class="contract-box" id="contract-box">
+          <div class="contract-head">
+            <span class="contract-seal" aria-hidden="true">契</span>
+            <span class="contract-title">参拜契约凭证</span>
+            <span id="res-fate-code" class="contract-code"></span>
+          </div>
+          <p id="res-contract-text" class="contract-text"></p>
+        </div>
+      </article>
+
+      <div class="result-actions">
+        <button type="button" id="retry-btn" class="primary-btn">
+          <span>重新占卜其他事</span>
+          <span class="btn-spark">↻</span>
+        </button>
+        <button type="button" id="copy-btn" class="secondary-btn">
+          <span>复制签文与契约</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      🐾 NyaGame · 同日同问因果恒定 · 换一念亦见别样星光
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js?v=1"></script>
+</body>
+</html>
