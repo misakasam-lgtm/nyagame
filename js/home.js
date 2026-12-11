@@ -1,5 +1,7 @@
-import { GAMES } from './games-registry.js?v=6';
+import { GAMES } from './games-registry.js?v=7';
 
+const dockGridEl = document.getElementById('app-dock-grid');
+const playableCountEl = document.getElementById('playable-count');
 const gridEl = document.getElementById('game-grid');
 const toastEl = document.getElementById('nya-toast');
 let toastTimer = null;
@@ -14,15 +16,60 @@ function showToast(msg) {
   }, 1800);
 }
 
-function createPawSvg() {
+function createPawSvg(className = 'paw-icon') {
   return `
-    <svg class="paw-icon" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <svg class="${className}" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
       <circle cx="17" cy="24" r="7" />
       <circle cx="32" cy="17" r="7.5" />
       <circle cx="47" cy="24" r="7" />
       <path d="M18 41c0-9 6.5-15 14-15s14 6 14 15c0 6.5-5 10.5-10 10.5-2.6 0-3.2-1.2-4-1.2s-1.4 1.2-4 1.2c-5 0-10-4-10-10.5z" />
     </svg>
   `;
+}
+
+function renderAppDock() {
+  if (!dockGridEl) return;
+  dockGridEl.innerHTML = '';
+
+  const playableTotal = GAMES.filter((g) => g.status === 'playable' && Boolean(g.href)).length;
+  if (playableCountEl) {
+    playableCountEl.textContent = `${playableTotal} 款可玩`;
+  }
+
+  for (const game of GAMES) {
+    const isPlayable = game.status === 'playable' && Boolean(game.href);
+    const item = document.createElement(isPlayable ? 'a' : 'button');
+    item.className = `app-icon-item ${isPlayable ? 'is-playable' : 'is-soon'}`;
+    item.style.setProperty('--card-accent', game.accent || '#ff7eb6');
+
+    if (isPlayable) {
+      item.href = game.href;
+      item.setAttribute('aria-label', `快速进入 ${game.title}`);
+    } else {
+      item.type = 'button';
+      item.addEventListener('click', () => {
+        item.classList.remove('wobble');
+        void item.offsetWidth;
+        item.classList.add('wobble');
+        showToast('喵～ 新游戏还在酝酿中哦');
+      });
+    }
+
+    const iconSrc = game.iconImage || game.coverImage;
+    const tileStyle = isPlayable && game.iconBg ? `style="background: ${game.iconBg};"` : '';
+    const tileInner = isPlayable
+      ? `${iconSrc ? `<img class="app-icon-img" src="${iconSrc}" alt="" loading="eager" />` : ''}`
+      : `${createPawSvg('app-icon-paw')}`;
+
+    item.innerHTML = `
+      <span class="app-icon-tile ${isPlayable ? '' : 'is-soon-tile'}" ${tileStyle}>
+        ${tileInner}
+      </span>
+      <span class="app-icon-name">${game.shortTitle || game.title}</span>
+    `;
+
+    dockGridEl.appendChild(item);
+  }
 }
 
 function renderGames() {
@@ -90,4 +137,5 @@ function renderGames() {
   }
 }
 
+renderAppDock();
 renderGames();

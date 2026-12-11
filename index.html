@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#fff5fb" />
   <title>NyaGame · 猫猫游乐屋</title>
   <link rel="icon" href="./favicon.ico" />
-  <link rel="stylesheet" href="./home.css?v=3" />
+  <link rel="stylesheet" href="./home.css?v=4" />
 </head>
 <body>
   <div class="bg-deco" aria-hidden="true">
@@ -37,6 +37,17 @@
       </div>
     </header>
 
+    <section class="quick-dock-section" aria-label="快速直达">
+      <div class="section-head">
+        <h2 class="section-title">
+          <span class="section-sparkle">✦</span>
+          <span>快速直达</span>
+        </h2>
+        <span id="playable-count" class="section-count"></span>
+      </div>
+      <div id="app-dock-grid" class="app-dock-grid"></div>
+    </section>
+
     <section aria-label="游戏列表">
       <div class="section-head">
         <h2 class="section-title">
@@ -53,6 +64,6 @@
   </main>
 
   <div id="nya-toast" class="nya-toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/home.js?v=6"></script>
+  <script type="module" src="./js/home.js?v=7"></script>
 </body>
 </html>

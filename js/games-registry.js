@@ -14,6 +14,7 @@ export const GAMES = [
     status: 'playable',
     href: './starlight-livehouse/',
     coverImage: './starlight-livehouse/assets/chars/char_rana.png',
+    iconBg: 'linear-gradient(145deg, #271f59 0%, #443284 100%)',
     previewSprites: [
       './starlight-livehouse/assets/chars/char_tomori_sm.png',
       './starlight-livehouse/assets/chars/char_anon_sm.png',
@@ -32,6 +33,7 @@ export const GAMES = [
     status: 'playable',
     href: './band-jump/',
     coverImage: './band-jump/assets/chars/taotao.png',
+    iconBg: 'linear-gradient(145deg, #e5fbf2 0%, #fff6db 100%)',
     previewSprites: [
       './band-jump/assets/chars/taotao_sm.png',
       './band-jump/assets/chars/lizi_sm.png',
@@ -50,6 +52,7 @@ export const GAMES = [
     status: 'playable',
     href: './fortune/',
     coverImage: './fortune/assets/previews/astrolabe_cover.svg',
+    iconBg: 'linear-gradient(145deg, #261d54 0%, #453282 100%)',
     previewSprites: [
       './fortune/assets/previews/kasumi_sm.webp',
       './fortune/assets/previews/kokoro_sm.webp',

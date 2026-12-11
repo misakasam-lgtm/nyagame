@@ -199,6 +199,7 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 0 6px;
+  margin-bottom: 10px;
 }
 
 .section-title {
@@ -212,6 +213,131 @@ body {
 
 .section-sparkle {
   color: var(--pink);
+}
+
+.section-count {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pink-deep);
+  background: rgba(255, 232, 244, 0.9);
+  border: 1px solid #ffd4ea;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* Quick-Launch App Icon Dock */
+.quick-dock-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-dock-grid {
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  border: 2px solid rgba(255, 214, 235, 0.9);
+  border-radius: 24px;
+  padding: 14px 10px 12px;
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+
+@media (min-width: 620px) {
+  .app-dock-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 16px 14px 14px;
+    gap: 16px 12px;
+  }
+}
+
+.app-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--ink-main);
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-icon-item.is-playable:hover {
+  transform: translateY(-3px);
+}
+
+.app-icon-item:active {
+  transform: scale(0.93);
+}
+
+.app-icon-item.wobble {
+  animation: card-wobble 0.42s ease;
+}
+
+.app-icon-tile {
+  position: relative;
+  width: clamp(54px, 14.8vw, 64px);
+  height: clamp(54px, 14.8vw, 64px);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #ffeef7 0%, #efe8ff 100%);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 8px 18px rgba(124, 92, 168, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.app-icon-item.is-playable:hover .app-icon-tile {
+  border-color: var(--card-accent);
+  box-shadow: 0 10px 22px rgba(240, 90, 154, 0.28);
+}
+
+.app-icon-tile.is-soon-tile {
+  background: linear-gradient(145deg, #f3ecff 0%, #ffeef7 100%);
+  border: 2px dashed #d7c7f5;
+  box-shadow: none;
+  color: #b79ef0;
+}
+
+.app-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+}
+
+.app-icon-paw {
+  width: 30px;
+  height: 30px;
+  opacity: 0.78;
+}
+
+.app-icon-name {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.app-icon-item.is-soon .app-icon-name {
+  color: var(--ink-sub);
+  font-weight: 700;
 }
 
 /* Responsive Game Cards Grid */
