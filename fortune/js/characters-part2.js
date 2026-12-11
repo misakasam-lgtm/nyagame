@@ -93,7 +93,7 @@ export const CHARACTERS_PART_2 = [
     role: 'Ba.',
     image: './assets/chars/morfonica_nanami.webp',
     accent: '#ee7288',
-    greeting: '嗨～我只是个普普通通的占卜师广町七深哦♪ 让我们来看看今天「普通」的运势吧～',
+    greeting: '呀吼～我只是个普普通通的占卜师广町七深哦♪ 让我们来看看今天「普通」的运势吧～',
     luckyCharm: '街边领到的免费限定小赠品与超辣零食',
     question: {
       type: 'choice',
@@ -462,7 +462,7 @@ export const CHARACTERS_PART_2 = [
     luckyCharm: '高颜值水果三明治与自拍补光灯',
     question: {
       type: 'choice',
-      prompt: '嘿嘿，解签前先来做个超有品味的直觉测试！如果今天要拍一张发圈点赞破百的照片，你会选哪一种风格？（梅干什么的太酸啦，绝对不行！）',
+      prompt: '嘿嘿，解签前先来做个超有品味的直觉测试！如果今天要拍一张发圈点赞破百的照片，你会选哪一种风格？（梅干什么的太酸啦，达咩！）',
       options: [
         '手捧超大份草莓水果三明治比耶',
         '在时髦咖啡店落地窗前抓拍侧颜',

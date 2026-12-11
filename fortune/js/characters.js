@@ -3,8 +3,8 @@
  * 与五星运势档位配置
  */
 
-import { CHARACTERS_PART_1 } from './characters-part1.js?v=2';
-import { CHARACTERS_PART_2 } from './characters-part2.js?v=2';
+import { CHARACTERS_PART_1 } from './characters-part1.js?v=3';
+import { CHARACTERS_PART_2 } from './characters-part2.js?v=3';
 
 export const CHARACTERS = [...CHARACTERS_PART_1, ...CHARACTERS_PART_2];
 
