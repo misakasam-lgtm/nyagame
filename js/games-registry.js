@@ -45,11 +45,11 @@ export const GAMES = [
   {
     id: 'fortune',
     title: '占卜',
-    subtitle: '41 位乐队成员直觉追问 · 每日专属签文与参拜契约',
+    subtitle: '试试你今天的运势吧？',
     tag: '每日占卜',
     status: 'playable',
     href: './fortune/',
-    coverImage: './fortune/assets/previews/kasumi_sm.webp',
+    coverImage: './fortune/assets/previews/astrolabe_cover.svg',
     previewSprites: [
       './fortune/assets/previews/kasumi_sm.webp',
       './fortune/assets/previews/kokoro_sm.webp',
