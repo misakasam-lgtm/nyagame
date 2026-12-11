@@ -51,7 +51,7 @@ export const CHARACTERS_PART_2 = [
     role: 'Gt.',
     image: './assets/chars/morfonica_touko.webp',
     accent: '#ee4c70',
-    greeting: '哈啰～！超人气的桐谷透子登场！今天你的运势潮不潮，就交给我来时尚诊断吧！',
+    greeting: 'Hello～！超人气的桐谷透子登场！今天你的运势潮不潮，就交给我来时尚诊断吧！',
     luckyCharm: '新款时尚蝴蝶耳饰与杯装炒面',
     question: {
       type: 'choice',
@@ -93,7 +93,7 @@ export const CHARACTERS_PART_2 = [
     role: 'Ba.',
     image: './assets/chars/morfonica_nanami.webp',
     accent: '#ee7288',
-    greeting: '呀吼～我只是个普普通通的占卜师广町七深哦♪ 让我们来看看今天「普通」的运势吧～',
+    greeting: '嗨～我只是个普普通通的占卜师广町七深哦♪ 让我们来看看今天「普通」的运势吧～',
     luckyCharm: '街边领到的免费限定小赠品与超辣零食',
     question: {
       type: 'choice',
@@ -337,11 +337,11 @@ export const CHARACTERS_PART_2 = [
     role: 'Key.',
     image: './assets/chars/ras_pareo.webp',
     accent: '#f06ea8',
-    greeting: '帕蕾欧随时待命♪ 能够为您占卜真是莫大的荣幸，请让帕蕾欧为您献上闪耀的签文吧！',
+    greeting: 'PAREO 随时待命♪ 能够为您占卜真是莫大的荣幸，请让 PAREO 为您献上闪耀的签文吧！',
     luckyCharm: '脆甜卷心菜沙拉与彩色应援荧光棒',
     question: {
       type: 'choice',
-      prompt: '在揭晓运势之前，请凭直觉为今天选一个最有仪式感的「闪耀补给」吧！（请放心，帕蕾欧已经把香菜和生洋葱彻底清理干净了哦！）',
+      prompt: '在揭晓运势之前，请凭直觉为今天选一个最有仪式感的「闪耀补给」吧！（请放心，PAREO 已经把香菜和生洋葱彻底清理干净了哦！）',
       options: [
         '清爽脆甜的特制卷心菜料理',
         '为重要的人精心准备一份豪华点心盒',
@@ -355,7 +355,7 @@ export const CHARACTERS_PART_2 = [
         '关于「{q}」，今天可能会遇到一点意料之外的小波折呢。请放慢脚步仔细确认，如果感到辛苦，也请勇敢向信赖的伙伴求助哦！',
       ],
       2: [
-        '关于「{q}」，虽然暂时还需要一点点耐心等待，但您默默付出的真心绝不会白费哦！帕蕾欧相信很快就会迎来转机哒♪',
+        '关于「{q}」，虽然暂时还需要一点点耐心等待，但您默默付出的真心绝不会白费哦！PAREO 相信很快就会迎来转机哒♪',
         '关于「{q}」，现在正像登台前的最后一次彩排一样，稍微有些紧张呢。把细节再温柔地打磨一遍，就一定没问题的！',
       ],
       3: [
@@ -368,7 +368,7 @@ export const CHARACTERS_PART_2 = [
       ],
       5: [
         '哇啊啊啊——犹如 CHU² 大人的神曲一般完美的五星超级大吉！！关于「{q}」，今天全世界的聚光灯与鲜花都为您盛放！请尽情拥抱这份最华丽、最幸福的奇迹吧♪',
-        '满星 SSR 级超级大吉！！关于「{q}」，帕蕾欧要为您献上最热烈的掌声！今天一切皆顺心如意，最闪耀的梦想必将成真！',
+        '满星 SSR 级超级大吉！！关于「{q}」，PAREO 要为您献上最热烈的掌声！今天一切皆顺心如意，最闪耀的梦想必将成真！',
       ],
     },
   },
@@ -458,11 +458,11 @@ export const CHARACTERS_PART_2 = [
     role: 'Gt.',
     image: './assets/chars/mygo_anon.webp',
     accent: '#ff7b96',
-    greeting: '哈啰～！ANON TOKYO 首席颜值担当千早爱音来帮你占卜啦！保准又准又出片♪',
+    greeting: 'Hello～！ANON TOKYO 首席颜值担当千早爱音来帮你占卜啦！保准又准又出片♪',
     luckyCharm: '高颜值水果三明治与自拍补光灯',
     question: {
       type: 'choice',
-      prompt: '嘿嘿，解签前先来做个超有品味的直觉测试！如果今天要拍一张发圈点赞破百的照片，你会选哪一种风格？（梅干什么的太酸啦，达咩！）',
+      prompt: '嘿嘿，解签前先来做个超有品味的直觉测试！如果今天要拍一张发圈点赞破百的照片，你会选哪一种风格？（梅干什么的太酸啦，绝对不行！）',
       options: [
         '手捧超大份草莓水果三明治比耶',
         '在时髦咖啡店落地窗前抓拍侧颜',
@@ -782,7 +782,7 @@ export const CHARACTERS_PART_2 = [
     role: 'Dr.',
     image: './assets/chars/mujica_nyamu.webp',
     accent: '#b8427c',
-    greeting: '哈啰大家～今天也是元气满满的喵梦亲哦♪ 想要热搜级的好运？赶紧来让我帮你占一卦吧！',
+    greeting: 'Hello 大家～今天也是元气满满的喵梦亲哦♪ 想要热搜级的好运？赶紧来让我帮你占一卦吧！',
     luckyCharm: '冰镇西瓜、甜梨与超辣解压美食',
     question: {
       type: 'tap',
