@@ -1201,6 +1201,34 @@ button {
   word-break: break-word;
 }
 
+.cross-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(255, 245, 238, 0.78);
+  border: 1px solid rgba(255, 206, 188, 0.72);
+  color: #b0574c;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.cross-link:hover {
+  background: rgba(255, 238, 228, 0.96);
+}
+
+.cross-link:active {
+  transform: scale(0.98);
+}
+
+.cross-arrow {
+  font-weight: 900;
+}
+
 .result-actions {
   display: flex;
   flex-direction: column;

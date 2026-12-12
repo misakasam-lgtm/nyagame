@@ -1,4 +1,4 @@
-import { GAMES } from './games-registry.js?v=7';
+import { GAMES } from './games-registry.js?v=8';
 
 const dockGridEl = document.getElementById('app-dock-grid');
 const playableCountEl = document.getElementById('playable-count');

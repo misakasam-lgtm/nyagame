@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#fff9f2" />
+  <title>今天吃啥 · NyaGame 猫猫游乐屋</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <!-- 柔和暖色系氛围背景与轻量漂浮星瓣 -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <canvas id="petal-canvas" class="petal-canvas"></canvas>
+  </div>
+
+  <main class="eat-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <a class="back-pill" href="../" aria-label="返回猫猫游乐屋导航页">
+        <span class="back-arrow">←</span>
+        <span>猫猫游乐屋</span>
+      </a>
+      <div class="date-pill" id="today-date-pill" aria-label="今日日期">
+        <span class="date-dot">✦</span>
+        <span id="today-date-text">----/--/--</span>
+      </div>
+    </header>
+
+    <!-- 页面标题与餐次快捷切换栏（自动识别早/午/晚/宵夜，可一键切换） -->
+    <section class="meal-header" aria-label="餐次选择">
+      <div class="brand-row">
+        <span class="brand-kicker">🍽️ STARLIGHT CAFÉ · 饭点拍板</span>
+        <h1 class="brand-title">今天吃啥</h1>
+      </div>
+
+      <div id="meal-slot-bar" class="meal-slot-bar" role="tablist" aria-label="切换餐次"></div>
+    </section>
+
+    <!-- ================= 阶段一：自动锁定今日推荐人 + 极简互动 ================= -->
+    <section id="view-pick" class="stage-view is-active" aria-label="今日选餐互动">
+      <div class="host-header">
+        <div class="host-stage" id="pick-sprite-stage" role="button" tabindex="0" aria-label="点击与推荐角色互动">
+          <div class="host-halo" aria-hidden="true"></div>
+          <img
+            id="pick-char-img"
+            class="host-sprite"
+            src=""
+            alt="今日推荐角色立绘"
+            decoding="async"
+          />
+        </div>
+
+        <div class="host-meta">
+          <div class="meta-badges">
+            <span class="band-badge" id="pick-char-band"></span>
+            <span class="type-badge" id="pick-type-badge"></span>
+          </div>
+          <h2 class="host-name" id="pick-char-name"></h2>
+          <p class="slot-role-pill" id="pick-slot-label">今日午餐推荐人</p>
+        </div>
+      </div>
+
+      <div class="glass-card pick-card">
+        <p class="host-greeting" id="pick-greeting"></p>
+        <div class="dialogue-quote" id="pick-prompt"></div>
+
+        <!-- 形式 B：极简选项快选 -->
+        <div id="panel-choice" class="interaction-panel is-hidden" role="group" aria-label="快速选餐选项">
+          <div id="choice-list" class="choice-list"></div>
+        </div>
+
+        <!-- 形式 A：一词定味 -->
+        <form id="panel-text" class="interaction-panel is-hidden" novalidate>
+          <div class="text-input-wrap">
+            <input
+              id="answer-text-input"
+              class="eat-input"
+              type="text"
+              maxlength="12"
+              autocomplete="off"
+              enterkeyhint="done"
+              placeholder="随口写下一个想吃的词…"
+            />
+            <span id="answer-char-count" class="char-count">0/12</span>
+          </div>
+          <p id="answer-text-error" class="form-error" role="alert" aria-live="polite"></p>
+          <button type="submit" class="primary-btn">
+            <span>就按这个心念拍板</span>
+            <span class="btn-spark">✦</span>
+          </button>
+        </form>
+
+        <!-- 形式 C：3 秒快节奏点击拍板 -->
+        <div id="panel-tap" class="interaction-panel is-hidden">
+          <div class="tap-hud">
+            <div class="tap-stat">
+              <span class="tap-stat-label">剩余时间</span>
+              <strong id="tap-timer-text" class="tap-stat-value">3.0s</strong>
+            </div>
+            <div class="tap-stat tap-stat-right">
+              <span class="tap-stat-label">已点击</span>
+              <strong id="tap-count-text" class="tap-stat-value tap-count-accent">0 次</strong>
+            </div>
+          </div>
+
+          <div class="tap-progress-track" aria-hidden="true">
+            <div id="tap-progress-fill" class="tap-progress-fill"></div>
+          </div>
+
+          <button
+            type="button"
+            id="tap-pad"
+            class="tap-pad"
+            aria-label="限时点击拍板区"
+          >
+            <span class="tap-pad-ripple-layer" id="tap-fx-layer" aria-hidden="true"></span>
+            <span class="tap-pad-title" id="tap-pad-title">点击开饭！</span>
+            <span class="tap-pad-sub" id="tap-pad-sub">轻触即刻开始 3 秒倒计时</span>
+          </button>
+
+          <div id="tap-done-box" class="tap-done-box is-hidden">
+            <p class="tap-locked-note" id="tap-locked-note">✦ 食欲节奏已锁定：0 次 ✦</p>
+            <button type="button" id="tap-confirm-btn" class="primary-btn">
+              <span>揭晓今日菜单</span>
+              <span class="btn-spark">🍽️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 一键直接出餐捷径 -->
+        <div class="instant-divider" aria-hidden="true"><span>或者</span></div>
+        <button type="button" id="instant-pick-btn" class="instant-btn">
+          <span>懒得选啦，直接由 TA 拍板</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 阶段二：今日拍板菜单与契约落款 ================= -->
+    <section id="view-result" class="stage-view" aria-label="今日菜单结果" hidden>
+      <article class="glass-card menu-card">
+        <div class="menu-ribbon">
+          <span id="res-meal-ribbon">🍱 今日午餐 · 拍板菜单</span>
+        </div>
+
+        <div class="dish-hero">
+          <span id="res-dish-tag" class="dish-tag"></span>
+          <h2 id="res-dish-title" class="dish-title"></h2>
+        </div>
+
+        <!-- 推荐角色立绘与自然对话理由 -->
+        <div class="res-host-block">
+          <div class="res-sprite-wrap">
+            <div class="res-halo" aria-hidden="true"></div>
+            <img id="res-char-img" class="res-sprite" src="" alt="推荐角色" decoding="async" />
+          </div>
+          <div class="res-speech-wrap">
+            <div class="res-char-head">
+              <strong id="res-char-name" class="res-char-name"></strong>
+              <span id="res-char-band" class="res-char-band"></span>
+            </div>
+            <p id="res-dish-reason" class="res-dish-reason"></p>
+          </div>
+        </div>
+
+        <!-- 契约落款凭证 -->
+        <div class="contract-box">
+          <div class="contract-head">
+            <span class="contract-seal" aria-hidden="true">食</span>
+            <span class="contract-title">拍板契约凭证</span>
+            <span id="res-seal-code" class="contract-code"></span>
+          </div>
+          <p id="res-contract-text" class="contract-text"></p>
+        </div>
+
+        <!-- 轻巧跨页小链接：顺手去占卜 -->
+        <a class="cross-link" href="../fortune/">
+          <span class="cross-icon">🔮</span>
+          <span>顺便测测今天运势？去「占卜」看看</span>
+          <span class="cross-arrow">→</span>
+        </a>
+      </article>
+
+      <div class="result-actions">
+        <button type="button" id="repick-btn" class="primary-btn">
+          <span>换个念头重选一次</span>
+          <span class="btn-spark">↻</span>
+        </button>
+        <button type="button" id="copy-btn" class="secondary-btn">
+          <span>复制今日菜单</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      🐾 NyaGame · 好好吃饭，元气满满 ♪
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js?v=1"></script>
+</body>
+</html>

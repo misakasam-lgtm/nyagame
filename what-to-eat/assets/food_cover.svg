@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="今天吃啥星光餐盘">
+  <defs>
+    <radialGradient id="mealGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff7d6" stop-opacity="0.95" />
+      <stop offset="48%" stop-color="#ffb88c" stop-opacity="0.42" />
+      <stop offset="78%" stop-color="#ff8ec8" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#ff8ec8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="warmGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff5c4" />
+      <stop offset="52%" stop-color="#ffc966" />
+      <stop offset="100%" stop-color="#ff94b8" />
+    </linearGradient>
+    <linearGradient id="domeFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff9e8" stop-opacity="0.96" />
+      <stop offset="55%" stop-color="#ffe1c2" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#ffb8cf" stop-opacity="0.9" />
+    </linearGradient>
+    <linearGradient id="plateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffd580" />
+      <stop offset="50%" stop-color="#fff3cc" />
+      <stop offset="100%" stop-color="#ff9ec8" />
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 柔和暖光晕 -->
+  <circle cx="120" cy="120" r="106" fill="url(#mealGlow)" />
+
+  <g filter="url(#glow)">
+    <!-- 外围星光双环 -->
+    <circle cx="120" cy="120" r="98" fill="none" stroke="url(#warmGold)" stroke-width="2" stroke-opacity="0.92" />
+    <circle cx="120" cy="120" r="88" fill="none" stroke="#ffd8eb" stroke-width="1.2" stroke-dasharray="4 6" stroke-opacity="0.88" />
+
+    <!-- 左侧小叉子剪影 -->
+    <g stroke="url(#warmGold)" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.92">
+      <line x1="48" y1="88" x2="48" y2="152" />
+      <path d="M42 88 V105 Q42 112 48 112 Q54 112 54 105 V88" />
+    </g>
+
+    <!-- 右侧小勺子剪影 -->
+    <g stroke="url(#warmGold)" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.92">
+      <line x1="192" y1="112" x2="192" y2="152" />
+      <ellipse cx="192" cy="99" rx="7" ry="11" fill="#fff3cf" fill-opacity="0.28" />
+    </g>
+
+    <!-- 冒出的暖暖香气波纹 -->
+    <g stroke="#fff3c4" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.9">
+      <path d="M98 76 Q93 66 99 57 Q105 48 99 41" />
+      <path d="M120 70 Q114 59 121 50 Q127 41 121 34" />
+      <path d="M142 76 Q137 66 143 57 Q149 48 143 41" />
+    </g>
+
+    <!-- 餐盘盖顶小星星圆钮 -->
+    <circle cx="120" cy="84" r="8" fill="#fff4c4" stroke="#ff9ec4" stroke-width="2" />
+
+    <!-- 柔和发光银盖圆顶 -->
+    <path d="M68 144 A52 50 0 0 1 172 144 Z" fill="url(#domeFill)" stroke="#ffffff" stroke-width="2.2" />
+
+    <!-- 餐盖高光弧线 -->
+    <path d="M84 128 A38 36 0 0 1 114 102" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+
+    <!-- 餐盖中心四角星纹 -->
+    <path d="M120 110 Q120 123 133 123 Q120 123 120 136 Q120 123 107 123 Q120 123 120 110 Z" fill="#ff84b5" opacity="0.85" />
+
+    <!-- 餐盘托底 -->
+    <rect x="58" y="144" width="124" height="10" rx="5" fill="url(#plateGrad)" stroke="#ffffff" stroke-width="1.6" />
+    <ellipse cx="120" cy="158" rx="48" ry="5" fill="#ffd7e8" opacity="0.55" />
+
+    <!-- 点缀星芒 -->
+    <path d="M62 58 Q62 66 70 66 Q62 66 62 74 Q62 66 54 66 Q62 66 62 58 Z" fill="#fff4bd" />
+    <path d="M180 56 Q180 63 187 63 Q180 63 180 70 Q180 63 173 63 Q180 63 180 56 Z" fill="#ffb8dc" />
+    <path d="M174 178 Q174 184 180 184 Q174 184 174 190 Q174 184 168 184 Q174 184 174 178 Z" fill="#fff4bd" />
+    <circle cx="72" cy="180" r="3" fill="#b7e8ff" />
+  </g>
+</svg>
