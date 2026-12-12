@@ -1,4 +1,4 @@
-import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=2';
+import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=3';
 import { getNowContext, detectMealSlot, computeMealResult } from './hash.js?v=2';
 
 // ==================== DOM 引用 ====================
