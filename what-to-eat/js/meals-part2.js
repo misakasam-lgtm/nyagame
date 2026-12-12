@@ -11,7 +11,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '仓田真白',
     band: 'Morfonica',
     role: 'Vo.',
-    image: '../fortune/assets/chars/morfonica_mashiro.webp',
+    image: '../fortune/assets/chars/morfonica_mashiro.webp?v=2',
     accent: '#5a8ee8',
     greeting: '啊、那个……到吃饭的时间了呢。让我试着为你挑一顿暖呼呼、吃起来很安心的美味吧！',
     question: {
@@ -47,7 +47,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '桐谷透子',
     band: 'Morfonica',
     role: 'Gt.',
-    image: '../fortune/assets/chars/morfonica_touko.webp',
+    image: '../fortune/assets/chars/morfonica_touko.webp?v=2',
     accent: '#ee4c70',
     greeting: 'Hello～！干饭怎么能将就？让我桐谷透子帮你挑一顿又香又超潮的美味吧！',
     question: {
@@ -83,7 +83,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '广町七深',
     band: 'Morfonica',
     role: 'Ba.',
-    image: '../fortune/assets/chars/morfonica_nanami.webp',
+    image: '../fortune/assets/chars/morfonica_nanami.webp?v=2',
     accent: '#ee7288',
     greeting: '呀吼～我只是个普普通通的美食向导广町七深哦♪ 来看看今天吃什么最「普通」最开心吧～',
     question: {
@@ -119,7 +119,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '二叶筑紫',
     band: 'Morfonica',
     role: 'Dr. & Leader',
-    image: '../fortune/assets/chars/morfonica_tsukushi.webp',
+    image: '../fortune/assets/chars/morfonica_tsukushi.webp?v=2',
     accent: '#ee77a0',
     greeting: '咳咳！作为队长，照顾好大家的每一顿饭也是职责所在！这顿就交给我来拍板吧！',
     question: {
@@ -155,7 +155,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '八潮瑠唯',
     band: 'Morfonica',
     role: 'Vn.',
-    image: '../fortune/assets/chars/morfonica_rui.webp',
+    image: '../fortune/assets/chars/morfonica_rui.webp?v=2',
     accent: '#3e9c8c',
     greeting: '浪费时间在选餐上效率太低。既然交给我了，便选一顿清爽、克制且合理的餐食吧。',
     question: {
@@ -193,7 +193,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: 'LAYER',
     band: 'RAISE A SUILEN',
     role: 'Ba. & Vo.',
-    image: '../fortune/assets/chars/ras_layer.webp',
+    image: '../fortune/assets/chars/ras_layer.webp?v=2',
     accent: '#cc283c',
     greeting: '辛苦了，先放松一下肩膀吧。饿着肚子可唱不出好声音，这顿让我陪你挑个暖心的。',
     question: {
@@ -229,7 +229,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: 'LOCK',
     band: 'RAISE A SUILEN',
     role: 'Gt.',
-    image: '../fortune/assets/chars/ras_lock.webp',
+    image: '../fortune/assets/chars/ras_lock.webp?v=2',
     accent: '#78b824',
     greeting: '诶、诶诶？！让我来决定这顿吃什么吗？！交、交给我吧，我一定会拼命挑出最棒的！',
     question: {
@@ -267,7 +267,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: 'MASKING',
     band: 'RAISE A SUILEN',
     role: 'Dr.',
-    image: '../fortune/assets/chars/ras_masking.webp',
+    image: '../fortune/assets/chars/ras_masking.webp?v=2',
     accent: '#d69e18',
     greeting: '哟！饭点到了还愣着干嘛？别磨磨蹭蹭的，让老姐给你敲定一顿够劲的！',
     question: {
@@ -305,7 +305,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: 'PAREO',
     band: 'RAISE A SUILEN',
     role: 'Key.',
-    image: '../fortune/assets/chars/ras_pareo.webp',
+    image: '../fortune/assets/chars/ras_pareo.webp?v=2',
     accent: '#f06ea8',
     greeting: 'PAREO 随时待命♪ 能够为您挑选今日菜单真是莫大的荣幸，请交给 PAREO 吧！',
     question: {
@@ -341,7 +341,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: 'CHU²',
     band: 'RAISE A SUILEN',
     role: 'DJ & Producer',
-    image: '../fortune/assets/chars/ras_chu2.webp',
+    image: '../fortune/assets/chars/ras_chu2.webp?v=2',
     accent: '#089ee0',
     greeting: 'Heh! 连吃什么都要本天才制作人 CHU² 亲自监制？行吧，给你安排个 Amazing 的顶配大餐！',
     question: {
@@ -381,7 +381,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '高松灯',
     band: 'MyGO!!!!!',
     role: 'Vo.',
-    image: '../fortune/assets/chars/mygo_tomori.webp',
+    image: '../fortune/assets/chars/mygo_tomori.webp?v=2',
     accent: '#5a8ec8',
     greeting: '那、那个……肚子饿了吗？如果不知道吃什么的话，可以让我陪你一起慢慢选吗……？',
     question: {
@@ -417,7 +417,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '千早爱音',
     band: 'MyGO!!!!!',
     role: 'Gt.',
-    image: '../fortune/assets/chars/mygo_anon.webp',
+    image: '../fortune/assets/chars/mygo_anon.webp?v=2',
     accent: '#ff7b96',
     greeting: 'Hello～！干饭当然要选又好吃又出片的啦！交给 ANON TOKYO 时尚顾问准没错♪',
     question: {
@@ -453,7 +453,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '要乐奈',
     band: 'MyGO!!!!!',
     role: 'Gt.',
-    image: '../fortune/assets/chars/mygo_rana.webp',
+    image: '../fortune/assets/chars/mygo_rana.webp?v=2',
     accent: '#4fb872',
     greeting: '……肚子饿了。吃饭。',
     question: {
@@ -489,7 +489,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '长崎爽世',
     band: 'MyGO!!!!!',
     role: 'Ba.',
-    image: '../fortune/assets/chars/mygo_soyo.webp',
+    image: '../fortune/assets/chars/mygo_soyo.webp?v=2',
     accent: '#e0a22e',
     greeting: '哈啊……怎么连吃什么都要问我啊。算了，别饿着肚子发呆了，照我说的去吃吧。',
     question: {
@@ -525,7 +525,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '椎名立希',
     band: 'MyGO!!!!!',
     role: 'Dr.',
-    image: '../fortune/assets/chars/mygo_taki.webp',
+    image: '../fortune/assets/chars/mygo_taki.webp?v=2',
     accent: '#7862b0',
     greeting: '哈？到点还不吃饭磨蹭什么呢？快点挑一个吃饱，别回头又喊没力气。',
     question: {
@@ -565,7 +565,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '丰川祥子',
     band: 'Ave Mujica',
     role: 'Key. & Leader',
-    image: '../fortune/assets/chars/mujica_sakiko.webp',
+    image: '../fortune/assets/chars/mujica_sakiko.webp?v=2',
     accent: '#5c80cc',
     greeting: '贵安。纵使日常奔波忙碌，也请务必认真对待每一顿餐食。今日便由我为您定夺吧。',
     question: {
@@ -601,7 +601,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '若叶睦',
     band: 'Ave Mujica',
     role: 'Gt.',
-    image: '../fortune/assets/chars/mujica_mutsumi.webp',
+    image: '../fortune/assets/chars/mujica_mutsumi.webp?v=2',
     accent: '#5ca474',
     greeting: '……吃饭。嗯，我可以帮你选。',
     question: {
@@ -639,7 +639,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '三角初华',
     band: 'Ave Mujica',
     role: 'Vo. & Gt.',
-    image: '../fortune/assets/chars/mujica_uika.webp',
+    image: '../fortune/assets/chars/mujica_uika.webp?v=2',
     accent: '#d89e38',
     greeting: '你好呀，辛苦了。就算再忙也别忘记好好吃饭哦，让我为你挑一顿让人安心的味道吧。',
     question: {
@@ -675,7 +675,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '八幡海铃',
     band: 'Ave Mujica',
     role: 'Ba.',
-    image: '../fortune/assets/chars/mujica_umiri.webp',
+    image: '../fortune/assets/chars/mujica_umiri.webp?v=2',
     accent: '#3c788a',
     greeting: '你好。选餐效率直接关系到接下来的日程安排，把决定交给我吧——我是值得信任的。',
     question: {
@@ -711,7 +711,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '祐天寺若麦',
     band: 'Ave Mujica',
     role: 'Dr.',
-    image: '../fortune/assets/chars/mujica_nyamu.webp',
+    image: '../fortune/assets/chars/mujica_nyamu.webp?v=2',
     accent: '#b8427c',
     greeting: 'Hello 大家～元气满满的喵梦亲来拯救你的饭点选择困难症啦♪ 今天吃点够爽的！',
     question: {

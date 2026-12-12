@@ -11,7 +11,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '户山香澄',
     band: "Poppin'Party",
     role: 'Gt. & Vo.',
-    image: '../fortune/assets/chars/ppp_kasumi.webp',
+    image: '../fortune/assets/chars/ppp_kasumi.webp?v=2',
     accent: '#ff5c8a',
     greeting: '哇啊！肚子咕噜噜叫了吗？这顿交给我来帮你挑一个 kirakira，dokidoki 的大餐吧！',
     question: {
@@ -47,7 +47,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '花园多惠',
     band: "Poppin'Party",
     role: 'Gt.',
-    image: '../fortune/assets/chars/ppp_tae.webp',
+    image: '../fortune/assets/chars/ppp_tae.webp?v=2',
     accent: '#2c8ae6',
     greeting: '嗯……好像到饭点了呢。肚子饿了，一起去吃点实在的肉吧。',
     question: {
@@ -83,7 +83,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '牛込里美',
     band: "Poppin'Party",
     role: 'Ba.',
-    image: '../fortune/assets/chars/ppp_rimi.webp',
+    image: '../fortune/assets/chars/ppp_rimi.webp?v=2',
     accent: '#f06aa8',
     greeting: '那、那个……到吃饭时间了呢！要不要让我帮你挑一顿吃下去就能消除疲惫的美味？',
     question: {
@@ -119,7 +119,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '山吹沙绫',
     band: "Poppin'Party",
     role: 'Dr.',
-    image: '../fortune/assets/chars/ppp_saaya.webp',
+    image: '../fortune/assets/chars/ppp_saaya.webp?v=2',
     accent: '#f2a43b',
     greeting: '欢迎光临～忙了半天肚子肯定饿了吧，这顿先别随便糊弄，挑顿热乎的吃吧。',
     question: {
@@ -155,7 +155,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '市谷有咲',
     band: "Poppin'Party",
     role: 'Key.',
-    image: '../fortune/assets/chars/ppp_arisa.webp',
+    image: '../fortune/assets/chars/ppp_arisa.webp?v=2',
     accent: '#9966e8',
     greeting: '哈？连这顿吃什么都要我替你拿主意啊……啧，行吧，看在顺路的份上帮你挑一个。',
     question: {
@@ -193,7 +193,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '美竹兰',
     band: 'Afterglow',
     role: 'Gt. & Vo.',
-    image: '../fortune/assets/chars/ag_ran.webp',
+    image: '../fortune/assets/chars/ag_ran.webp?v=2',
     accent: '#e03e52',
     greeting: '……到饭点了啊。与其在这儿犹豫不决，不如干脆定下来直接去吃。',
     question: {
@@ -229,7 +229,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '青叶摩卡',
     band: 'Afterglow',
     role: 'Gt.',
-    image: '../fortune/assets/chars/ag_moca.webp',
+    image: '../fortune/assets/chars/ag_moca.webp?v=2',
     accent: '#18a88d',
     greeting: '呼啊……到补充能量的神圣时间了哟～摩卡酱来帮你挑一顿香喷喷的好吃的吧～',
     question: {
@@ -265,7 +265,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '上原绯玛丽',
     band: 'Afterglow',
     role: 'Ba. & Leader',
-    image: '../fortune/assets/chars/ag_himari.webp',
+    image: '../fortune/assets/chars/ag_himari.webp?v=2',
     accent: '#ff7898',
     greeting: 'Hello～！干饭也要有气势！减肥什么的从明天再开始，今天就由队长帮你挑好吃的吧！',
     question: {
@@ -303,7 +303,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '宇田川巴',
     band: 'Afterglow',
     role: 'Dr.',
-    image: '../fortune/assets/chars/ag_tomoe.webp',
+    image: '../fortune/assets/chars/ag_tomoe.webp?v=2',
     accent: '#c82848',
     greeting: '哟！肚子饿了吧？别磨蹭了，痛痛快快定一顿吃得浑身舒畅的大餐！',
     question: {
@@ -341,7 +341,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '羽泽鸫',
     band: 'Afterglow',
     role: 'Key.',
-    image: '../fortune/assets/chars/ag_tsugumi.webp',
+    image: '../fortune/assets/chars/ag_tsugumi.webp?v=2',
     accent: '#ee9248',
     greeting: '辛苦啦！欢迎来到羽泽咖啡店～忙完正事一定要好好吃顿暖心的饭哦！',
     question: {
@@ -379,7 +379,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '凑友希那',
     band: 'Roselia',
     role: 'Vo. & Leader',
-    image: '../fortune/assets/chars/roselia_yukina.webp',
+    image: '../fortune/assets/chars/roselia_yukina.webp?v=2',
     accent: '#8c3ad8',
     greeting: '饮食亦是维持最佳状态的重要一环。既然拿不定主意，便听从我的建议吧。',
     question: {
@@ -415,7 +415,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '冰川纱夜',
     band: 'Roselia',
     role: 'Gt.',
-    image: '../fortune/assets/chars/roselia_sayo.webp',
+    image: '../fortune/assets/chars/roselia_sayo.webp?v=2',
     accent: '#0d9eb8',
     greeting: '您好。按时用餐是高效自律的基础，请尽快做出决定，不要耽误接下来的日程。',
     question: {
@@ -451,7 +451,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '今井莉莎',
     band: 'Roselia',
     role: 'Ba.',
-    image: '../fortune/assets/chars/roselia_lisa.webp',
+    image: '../fortune/assets/chars/roselia_lisa.webp?v=2',
     accent: '#e04258',
     greeting: '呀吼～纠结吃什么对吧？交给我吧，保证挑一顿暖胃又贴心的好饭给你♪',
     question: {
@@ -487,7 +487,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '宇田川亚子',
     band: 'Roselia',
     role: 'Dr.',
-    image: '../fortune/assets/chars/roselia_ako.webp',
+    image: '../fortune/assets/chars/roselia_ako.webp?v=2',
     accent: '#d8288a',
     greeting: '哼哼哼……空腹的黑暗魔力正在觉醒！快让暗黑大魔导士亚子为你召唤最帅气的肉食盛宴吧！',
     question: {
@@ -525,7 +525,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '白金燐子',
     band: 'Roselia',
     role: 'Key.',
-    image: '../fortune/assets/chars/roselia_rinko.webp',
+    image: '../fortune/assets/chars/roselia_rinko.webp?v=2',
     accent: '#6f6ea8',
     greeting: '那、那个……到吃饭的时间了呢……请让我轻声为你推荐一顿温柔暖胃的饭菜吧……',
     question: {
@@ -563,7 +563,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '弦卷心',
     band: 'Hello, Happy World!',
     role: 'Vo. & Leader',
-    image: '../fortune/assets/chars/hhw_kokoro.webp',
+    image: '../fortune/assets/chars/hhw_kokoro.webp?v=2',
     accent: '#f5a61a',
     greeting: 'Happy! Lucky! Smile! Yeah! 吃饭可是让全世界露出笑容的魔法时刻哟！',
     question: {
@@ -601,7 +601,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '濑田薰',
     band: 'Hello, Happy World!',
     role: 'Gt.',
-    image: '../fortune/assets/chars/hhw_kaoru.webp',
+    image: '../fortune/assets/chars/hhw_kaoru.webp?v=2',
     accent: '#9c4ad8',
     greeting: '呵呵……我可爱的小猫，饥饿正是品尝佳肴最美的序章。今餐便由我为你择选吧。',
     question: {
@@ -637,7 +637,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '北泽育美',
     band: 'Hello, Happy World!',
     role: 'Ba.',
-    image: '../fortune/assets/chars/hhw_hagumi.webp',
+    image: '../fortune/assets/chars/hhw_hagumi.webp?v=2',
     accent: '#ff7b3b',
     greeting: '呀吼！肚子饿得咕咕叫了吧？育美这就给你挑一顿喷香管饱的好吃的！',
     question: {
@@ -675,7 +675,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '松原花音',
     band: 'Hello, Happy World!',
     role: 'Dr.',
-    image: '../fortune/assets/chars/hhw_kanon.webp',
+    image: '../fortune/assets/chars/hhw_kanon.webp?v=2',
     accent: '#34b8b0',
     greeting: '呜诶……幸好找到了超好吃的小店没有迷路！让我帮你挑一顿软乎乎又治愈的美味吧。',
     question: {
@@ -711,7 +711,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '奥泽美咲',
     band: 'Hello, Happy World!',
     role: 'DJ (代理人)',
-    image: '../fortune/assets/chars/hhw_misaki.webp',
+    image: '../fortune/assets/chars/hhw_misaki.webp?v=2',
     accent: '#3086d6',
     greeting: '哈啊……纠结吃什么确实挺费神的。行吧，我按性价比和省心程度帮你拍个板。',
     question: {
@@ -747,7 +747,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '米歇尔',
     band: 'Hello, Happy World!',
     role: 'DJ & 吉祥物',
-    image: '../fortune/assets/chars/hhw_michelle.webp',
+    image: '../fortune/assets/chars/hhw_michelle.webp?v=2',
     accent: '#ff70b8',
     greeting: '米歇尔哦～！毛茸茸的粉色大熊来帮你决定今天的美味大餐啦！',
     question: {
