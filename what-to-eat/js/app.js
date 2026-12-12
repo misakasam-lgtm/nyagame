@@ -1,5 +1,7 @@
 import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=3';
-import { getNowContext, detectMealSlot, computeMealResult } from './hash.js?v=2';
+import { buildSafeMealPool } from './meal-pool.js?v=1';
+import { getQuestionsForCharacter } from './question-pool.js?v=1';
+import { getNowContext, detectMealSlot, resolveMealFromPool } from './hash.js?v=3';
 
 // ==================== DOM 引用 ====================
 const todayDateTextEl = document.getElementById('today-date-text');
@@ -77,16 +79,24 @@ const BAND_FILTERS = [
   { id: 'Ave Mujica', label: 'Ave Mujica' },
 ];
 
-// ==================== 运行状态 ====================
+// ==================== 运行状态与缓存 ====================
 let toastTimer = null;
 let activeBandFilter = 'ALL';
+
+// 每个角色在本会话中已经展示过的题号记录，用于轮换不重复
+const shownQuestionHistory = new Map();
+// 缓存每位角色的专属安全菜单池（24~36 道）
+const safePoolCache = new Map();
 
 let state = {
   dateStr: '',
   slot: MEAL_SLOTS[1],
   character: null,
+  currentQuestion: null,
+  lastDishId: null,
   lastAnswerKey: '',
   lastAnswerDisplay: '',
+  lastOptionIndex: null,
   lastShareText: '',
 };
 
@@ -148,9 +158,15 @@ function stopTapTimer() {
   }
 }
 
+function getSafePool(character) {
+  if (!safePoolCache.has(character.id)) {
+    safePoolCache.set(character.id, buildSafeMealPool(character));
+  }
+  return safePoolCache.get(character.id);
+}
+
 /**
  * 从 41 位角色中随机抽选 1 位，避免与 excludeId 连续重复
- * @param {string | null} [excludeId]
  */
 function pickRandomCharacter(excludeId = null) {
   const candidates = excludeId
@@ -158,6 +174,36 @@ function pickRandomCharacter(excludeId = null) {
     : MEAL_CHARACTERS;
   const idx = Math.floor(Math.random() * candidates.length);
   return candidates[idx] || MEAL_CHARACTERS[0];
+}
+
+/**
+ * 为当前角色挑选一套非食物追问：
+ * - 首次遇到该角色时优先出她的专属招牌题（若用户重复遇到或点击重选，则从未用过的多套题中随机轮换）
+ * - 绝不连续重复同一道题
+ */
+function pickNextQuestionForCharacter(character, { forceRotate = false } = {}) {
+  const allQuestions = getQuestionsForCharacter(character);
+  const seen = shownQuestionHistory.get(character.id) || [];
+  const lastSeenId = seen.length > 0 ? seen[seen.length - 1] : null;
+
+  let chosen;
+  if (!forceRotate && seen.length === 0) {
+    // 首次遇见这位角色时展示她的招牌专属题，强化辨识度
+    chosen = allQuestions[0];
+  } else {
+    let unseen = allQuestions.filter((q) => !seen.includes(q.id));
+    if (unseen.length === 0) {
+      // 全部 17 套题都看遍后重置轮次，仅排除刚看过的一道
+      shownQuestionHistory.set(character.id, lastSeenId ? [lastSeenId] : []);
+      unseen = allQuestions.filter((q) => q.id !== lastSeenId);
+    }
+    const idx = Math.floor(Math.random() * unseen.length);
+    chosen = unseen[idx] || allQuestions[0];
+  }
+
+  const nextSeen = [...(shownQuestionHistory.get(character.id) || []), chosen.id];
+  shownQuestionHistory.set(character.id, nextSeen);
+  return chosen;
 }
 
 // ==================== 餐次切换栏 ====================
@@ -190,28 +236,40 @@ function handleSlotChange(slotId) {
   todayDateTextEl.textContent = nowCtx.dateStr;
   renderSlotBar(slot.id);
 
-  // 切换餐次时保留当前角色；若在结果页则按新餐次刷新该角色的落款与推荐，若在追问页则更新餐次提示
+  // 切换餐次时保留当前角色；若在结果页则按新餐次重新计算落款与菜品
   if (!viewResultEl.hidden && state.character && state.lastAnswerKey) {
-    finalizeMeal(state.lastAnswerKey, state.lastAnswerDisplay);
+    finalizeMeal(state.lastAnswerKey, state.lastAnswerDisplay, state.lastOptionIndex, {
+      avoidPrevious: false,
+    });
   } else if (state.character) {
     pickSlotLabelEl.textContent = `${slot.emoji} 本顿${slot.label}推荐人`;
   }
 }
 
 // ==================== 设置当前角色并进入追问阶段 ====================
-function setActiveCharacter(character, { announce = false } = {}) {
+function setActiveCharacter(character, { announce = false, forceRotate = false } = {}) {
   stopTapTimer();
   const nowCtx = getNowContext();
+  const isSameChar = state.character && state.character.id === character.id;
+  const question = pickNextQuestionForCharacter(character, {
+    forceRotate: forceRotate || isSameChar,
+  });
+
   state.dateStr = nowCtx.dateStr;
   state.character = character;
+  state.currentQuestion = question;
   state.lastAnswerKey = '';
   state.lastAnswerDisplay = '';
+  state.lastOptionIndex = null;
   state.lastShareText = '';
+  if (!isSameChar) {
+    state.lastDishId = null;
+  }
 
   todayDateTextEl.textContent = nowCtx.dateStr;
   applyCharacterTheme(character.accent);
   renderSlotBar(state.slot.id);
-  renderPickStage(character, state.slot);
+  renderPickStage(character, question, state.slot);
   setView('pick');
 
   if (announce) {
@@ -219,7 +277,7 @@ function setActiveCharacter(character, { announce = false } = {}) {
   }
 }
 
-function renderPickStage(character, slot) {
+function renderPickStage(character, question, slot) {
   pickCharImgEl.classList.remove('is-enter', 'is-hop');
   void pickCharImgEl.offsetWidth;
   pickCharImgEl.src = character.image;
@@ -230,19 +288,18 @@ function renderPickStage(character, slot) {
   pickCharNameEl.textContent = character.name;
   pickSlotLabelEl.textContent = `${slot.emoji} 本顿${slot.label}推荐人`;
   pickGreetingEl.textContent = character.greeting;
-  pickPromptEl.textContent = character.question.prompt;
+  pickPromptEl.textContent = question.prompt;
 
-  const meta = INTERACTION_META[character.question.type] || { label: '直觉快选', icon: '✦' };
+  const meta = INTERACTION_META[question.type] || { label: '直觉快选', icon: '✦' };
   pickTypeBadgeEl.textContent = `${meta.icon} ${meta.label}`;
 
   panelChoiceEl.classList.add('is-hidden');
   panelTapEl.classList.add('is-hidden');
 
-  const q = character.question;
-  if (q.type === 'tap') {
-    setupTapPanel(q);
+  if (question.type === 'tap') {
+    setupTapPanel(question);
   } else {
-    setupChoicePanel(q);
+    setupChoicePanel(question);
   }
 }
 
@@ -282,7 +339,7 @@ function setupChoicePanel(q) {
         if (el !== btn) el.disabled = true;
       });
       setTimeout(() => {
-        finalizeMeal(opt, opt);
+        finalizeMeal(opt, opt, idx);
       }, 210);
     });
     choiceListEl.appendChild(btn);
@@ -307,7 +364,7 @@ function setupTapPanel(q) {
   tapProgressFillEl.style.width = '100%';
   tapPadEl.classList.remove('is-running', 'is-tapped', 'is-locked');
   tapPadEl.disabled = false;
-  tapPadTitleEl.textContent = q.tapLabel || '点击开饭！';
+  tapPadTitleEl.textContent = q.tapLabel || '随心连点！';
   tapPadSubEl.textContent = q.tapSubLabel || `轻触即刻开始 ${durationSec} 秒倒计时`;
   tapFxLayerEl.innerHTML = '';
   tapDoneBoxEl.classList.add('is-hidden');
@@ -366,8 +423,8 @@ function lockTapResult() {
   tapPadEl.disabled = true;
 
   tapPadTitleEl.textContent = `拍板完成 · ${tapState.count} 次`;
-  tapPadSubEl.textContent = '食欲节拍已自动锁定';
-  tapLockedNoteEl.textContent = `✦ 本轮食欲节奏已锁定：点击 ${tapState.count} 次 ✦`;
+  tapPadSubEl.textContent = '直觉节拍已自动锁定';
+  tapLockedNoteEl.textContent = `✦ 本轮直觉节奏已锁定：点击 ${tapState.count} 次 ✦`;
   tapDoneBoxEl.classList.remove('is-hidden');
 }
 
@@ -377,7 +434,7 @@ function handleTapAction(clientX, clientY) {
     tapState.status = 'running';
     tapState.startedAt = performance.now();
     tapPadEl.classList.add('is-running');
-    tapPadSubEl.textContent = '继续连点！倒计时结束自动出餐！';
+    tapPadSubEl.textContent = '继续连点！倒计时结束自动锁定！';
     tapState.rafId = requestAnimationFrame(tickTapTimer);
   }
   tapState.count += 1;
@@ -402,31 +459,38 @@ tapPadEl.addEventListener('keydown', (e) => {
 tapConfirmBtn.addEventListener('click', () => {
   if (tapState.status !== 'locked') return;
   const label = `点击${tapState.count}次`;
-  finalizeMeal(label, label);
+  finalizeMeal(label, label, null);
 });
 
 // 一键直接拍板
 instantPickBtn.addEventListener('click', () => {
   stopTapTimer();
-  finalizeMeal('全权交给TA拍板', '全权交给TA拍板');
+  finalizeMeal('全权交给TA拍板', '全权交给TA拍板', null);
 });
 
-// ==================== 阶段二：确定性锁定菜单与契约落款 ====================
-function finalizeMeal(answerKey, answerDisplay) {
-  const { character, dateStr, slot } = state;
-  if (!character) return;
+// ==================== 阶段二：安全大池确定性无碰撞出餐与落款 ====================
+function finalizeMeal(answerKey, answerDisplay, optionIndex = null, { avoidPrevious = true } = {}) {
+  const { character, currentQuestion, dateStr, slot, lastDishId } = state;
+  if (!character || !currentQuestion) return;
 
+  const safePool = getSafePool(character);
+  const result = resolveMealFromPool({
+    dateStr,
+    mealSlotId: slot.id,
+    characterId: character.id,
+    questionId: currentQuestion.id,
+    answerKey,
+    optionIndex,
+    safePool,
+    avoidDishId: avoidPrevious ? lastDishId : null,
+  });
+
+  const dish = result.dish;
+  state.lastDishId = dish.id;
   state.lastAnswerKey = answerKey;
   state.lastAnswerDisplay = answerDisplay;
+  state.lastOptionIndex = optionIndex;
 
-  const result = computeMealResult(
-    dateStr,
-    slot.id,
-    character.id,
-    answerKey,
-    character.meals.length
-  );
-  const dish = character.meals[result.dishIndex];
   const sealCode = `#${result.seed.toString(16).toUpperCase().padStart(8, '0')}`;
   const contractLine = `「由 ${character.name} 替你拍板 · 凭『${answerDisplay}』之念 · ${dateStr} ${slot.label}」`;
 
@@ -452,7 +516,7 @@ function finalizeMeal(answerKey, answerDisplay) {
   setView('result');
 }
 
-// ==================== 换个人问问 & 指定角色弹窗抽屉 ====================
+// ==================== 换个人问问 / 换念头重选 / 指定角色弹窗 ====================
 function handleSwitchRandom() {
   const nextChar = pickRandomCharacter(state.character?.id || null);
   setActiveCharacter(nextChar, { announce: true });
@@ -463,9 +527,8 @@ resSwitchRandomBtn.addEventListener('click', handleSwitchRandom);
 
 repickBtn.addEventListener('click', () => {
   if (!state.character) return;
-  stopTapTimer();
-  renderPickStage(state.character, state.slot);
-  setView('pick');
+  // 留在当前角色，自动轮换一套新的非食物追问，保持新鲜感
+  setActiveCharacter(state.character, { announce: false, forceRotate: true });
 });
 
 copyBtn.addEventListener('click', async () => {
@@ -552,7 +615,6 @@ function openPickerModal() {
   pickerModalEl.hidden = false;
   document.body.classList.add('modal-open');
 
-  // 将当前选中角色滚入可视区
   requestAnimationFrame(() => {
     const currentCard = pickerGridEl.querySelector('.picker-card.is-current');
     if (currentCard) {
