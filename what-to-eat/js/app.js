@@ -1,4 +1,4 @@
-import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=4';
+import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=5';
 import { buildSafeMealPool } from './meal-pool.js?v=1';
 import { getQuestionsForCharacter } from './question-pool.js?v=1';
 import { getNowContext, detectMealSlot, resolveMealFromPool } from './hash.js?v=3';

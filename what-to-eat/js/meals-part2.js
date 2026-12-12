@@ -11,7 +11,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '仓田真白',
     band: 'Morfonica',
     role: 'Vo.',
-    image: '../fortune/assets/chars/morfonica_mashiro.webp?v=2',
+    image: '../fortune/assets/chars/morfonica_mashiro.webp?v=3',
     accent: '#5a8ee8',
     greeting: '啊、那个……到吃饭的时间了呢。让我试着为你挑一顿暖呼呼、吃起来很安心的美味吧！',
     question: {
@@ -119,7 +119,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: '二叶筑紫',
     band: 'Morfonica',
     role: 'Dr. & Leader',
-    image: '../fortune/assets/chars/morfonica_tsukushi.webp?v=2',
+    image: '../fortune/assets/chars/morfonica_tsukushi.webp?v=3',
     accent: '#ee77a0',
     greeting: '咳咳！作为队长，照顾好大家的每一顿饭也是职责所在！这顿就交给我来拍板吧！',
     question: {
@@ -267,7 +267,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: 'MASKING',
     band: 'RAISE A SUILEN',
     role: 'Dr.',
-    image: '../fortune/assets/chars/ras_masking.webp?v=2',
+    image: '../fortune/assets/chars/ras_masking.webp?v=3',
     accent: '#d69e18',
     greeting: '哟！饭点到了还愣着干嘛？别磨磨蹭蹭的，让老姐给你敲定一顿够劲的！',
     question: {
@@ -305,7 +305,7 @@ export const MEAL_CHARACTERS_PART_2 = [
     name: 'PAREO',
     band: 'RAISE A SUILEN',
     role: 'Key.',
-    image: '../fortune/assets/chars/ras_pareo.webp?v=2',
+    image: '../fortune/assets/chars/ras_pareo.webp?v=3',
     accent: '#f06ea8',
     greeting: 'PAREO 随时待命♪ 能够为您挑选今日菜单真是莫大的荣幸，请交给 PAREO 吧！',
     question: {

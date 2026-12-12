@@ -119,7 +119,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '山吹沙绫',
     band: "Poppin'Party",
     role: 'Dr.',
-    image: '../fortune/assets/chars/ppp_saaya.webp?v=2',
+    image: '../fortune/assets/chars/ppp_saaya.webp?v=3',
     accent: '#f2a43b',
     greeting: '欢迎光临～忙了半天肚子肯定饿了吧，这顿先别随便糊弄，挑顿热乎的吃吧。',
     question: {
@@ -675,7 +675,7 @@ export const MEAL_CHARACTERS_PART_1 = [
     name: '松原花音',
     band: 'Hello, Happy World!',
     role: 'Dr.',
-    image: '../fortune/assets/chars/hhw_kanon.webp?v=2',
+    image: '../fortune/assets/chars/hhw_kanon.webp?v=3',
     accent: '#34b8b0',
     greeting: '呜诶……幸好找到了超好吃的小店没有迷路！让我帮你挑一顿软乎乎又治愈的美味吧。',
     question: {
