@@ -590,10 +590,11 @@ function renderPickerGrid() {
     btn.style.setProperty('--tile-accent-soft', hexToSoftRgba(ch.accent, 0.16));
     btn.setAttribute('aria-label', `指定 ${ch.name}（${ch.band}）`);
 
+    const avatarSrc = `../fortune/assets/avatars/${ch.id}.webp?v=1`;
     btn.innerHTML = `
       ${isCurrent ? '<span class="picker-check" aria-hidden="true">✓</span>' : ''}
       <span class="picker-avatar-wrap">
-        <img class="picker-avatar" src="${ch.image}" alt="" loading="lazy" decoding="async" />
+        <img class="picker-avatar" src="${avatarSrc}" alt="" loading="lazy" decoding="async" />
       </span>
       <span class="picker-name">${escapeHtml(ch.name)}</span>
     `;

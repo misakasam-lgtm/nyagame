@@ -1216,8 +1216,8 @@ button {
 .picker-avatar {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 6%;
+  object-fit: contain;
+  display: block;
 }
 
 .picker-name {
