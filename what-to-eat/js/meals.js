@@ -2,8 +2,8 @@
  * 「今天吃啥」角色菜单总库（严格 41 位）与餐次配置
  */
 
-import { MEAL_CHARACTERS_PART_1 } from './meals-part1.js?v=1';
-import { MEAL_CHARACTERS_PART_2 } from './meals-part2.js?v=1';
+import { MEAL_CHARACTERS_PART_1 } from './meals-part1.js?v=2';
+import { MEAL_CHARACTERS_PART_2 } from './meals-part2.js?v=2';
 
 export const MEAL_CHARACTERS = [...MEAL_CHARACTERS_PART_1, ...MEAL_CHARACTERS_PART_2];
 
@@ -17,5 +17,4 @@ export const MEAL_SLOTS = [
 export const INTERACTION_META = {
   choice: { label: '直觉快选', icon: '✦' },
   tap: { label: '3 秒拍板', icon: '⚡' },
-  text: { label: '一词定味', icon: '✎' },
 };

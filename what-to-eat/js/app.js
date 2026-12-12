@@ -1,10 +1,5 @@
-import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=1';
-import {
-  getNowContext,
-  detectMealSlot,
-  computeMealStageOne,
-  computeMealStageTwo,
-} from './hash.js?v=1';
+import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=2';
+import { getNowContext, detectMealSlot, computeMealResult } from './hash.js?v=2';
 
 // ==================== DOM 引用 ====================
 const todayDateTextEl = document.getElementById('today-date-text');
@@ -13,7 +8,7 @@ const mealSlotBarEl = document.getElementById('meal-slot-bar');
 const viewPickEl = document.getElementById('view-pick');
 const viewResultEl = document.getElementById('view-result');
 
-// 阶段一：推荐角色与互动
+// 阶段一：当前角色与互动
 const pickSpriteStageEl = document.getElementById('pick-sprite-stage');
 const pickCharImgEl = document.getElementById('pick-char-img');
 const pickCharBandEl = document.getElementById('pick-char-band');
@@ -23,13 +18,11 @@ const pickSlotLabelEl = document.getElementById('pick-slot-label');
 const pickGreetingEl = document.getElementById('pick-greeting');
 const pickPromptEl = document.getElementById('pick-prompt');
 
+const switchRandomBtn = document.getElementById('switch-random-btn');
+const openPickerBtn = document.getElementById('open-picker-btn');
+
 const panelChoiceEl = document.getElementById('panel-choice');
 const choiceListEl = document.getElementById('choice-list');
-
-const panelTextEl = document.getElementById('panel-text');
-const answerTextInputEl = document.getElementById('answer-text-input');
-const answerCharCountEl = document.getElementById('answer-char-count');
-const answerTextErrorEl = document.getElementById('answer-text-error');
 
 const panelTapEl = document.getElementById('panel-tap');
 const tapTimerTextEl = document.getElementById('tap-timer-text');
@@ -55,18 +48,45 @@ const resCharBandEl = document.getElementById('res-char-band');
 const resDishReasonEl = document.getElementById('res-dish-reason');
 const resSealCodeEl = document.getElementById('res-seal-code');
 const resContractTextEl = document.getElementById('res-contract-text');
+
 const repickBtn = document.getElementById('repick-btn');
+const resSwitchRandomBtn = document.getElementById('res-switch-random-btn');
+const resOpenPickerBtn = document.getElementById('res-open-picker-btn');
 const copyBtn = document.getElementById('copy-btn');
+
+// 指定角色弹窗抽屉
+const pickerModalEl = document.getElementById('char-picker-modal');
+const pickerBackdropEl = document.getElementById('picker-backdrop');
+const pickerCloseBtn = document.getElementById('picker-close-btn');
+const pickerBandTabsEl = document.getElementById('picker-band-tabs');
+const pickerScrollBodyEl = document.getElementById('picker-scroll-body');
+const pickerGridEl = document.getElementById('picker-grid');
 
 const toastEl = document.getElementById('toast');
 
-// ==================== 状态 ====================
+// ==================== 乐队筛选列表 ====================
+const BAND_FILTERS = [
+  { id: 'ALL', label: '全部' },
+  { id: "Poppin'Party", label: 'PoPiPa' },
+  { id: 'Afterglow', label: 'Afterglow' },
+  { id: 'Roselia', label: 'Roselia' },
+  { id: 'Hello, Happy World!', label: 'HHW' },
+  { id: 'Morfonica', label: 'Morfonica' },
+  { id: 'RAISE A SUILEN', label: 'RAS' },
+  { id: 'MyGO!!!!!', label: 'MyGO!!!!!' },
+  { id: 'Ave Mujica', label: 'Ave Mujica' },
+];
+
+// ==================== 运行状态 ====================
 let toastTimer = null;
+let activeBandFilter = 'ALL';
+
 let state = {
   dateStr: '',
   slot: MEAL_SLOTS[1],
-  seed1: 0,
   character: null,
+  lastAnswerKey: '',
+  lastAnswerDisplay: '',
   lastShareText: '',
 };
 
@@ -104,12 +124,6 @@ function showToast(msg) {
   }, 1800);
 }
 
-function triggerShake(el) {
-  el.classList.remove('is-shake');
-  void el.offsetWidth;
-  el.classList.add('is-shake');
-}
-
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -134,6 +148,18 @@ function stopTapTimer() {
   }
 }
 
+/**
+ * 从 41 位角色中随机抽选 1 位，避免与 excludeId 连续重复
+ * @param {string | null} [excludeId]
+ */
+function pickRandomCharacter(excludeId = null) {
+  const candidates = excludeId
+    ? MEAL_CHARACTERS.filter((c) => c.id !== excludeId)
+    : MEAL_CHARACTERS;
+  const idx = Math.floor(Math.random() * candidates.length);
+  return candidates[idx] || MEAL_CHARACTERS[0];
+}
+
 // ==================== 餐次切换栏 ====================
 function renderSlotBar(activeSlotId) {
   mealSlotBarEl.innerHTML = '';
@@ -149,44 +175,60 @@ function renderSlotBar(activeSlotId) {
       <span>${slot.label}</span>
     `;
     btn.addEventListener('click', () => {
-      if (state.slot.id === slot.id && !viewPickEl.hidden) return;
-      selectMealSlot(slot.id);
+      if (state.slot.id === slot.id) return;
+      handleSlotChange(slot.id);
     });
     mealSlotBarEl.appendChild(btn);
   }
 }
 
-// ==================== 阶段一：锁定今日该餐次推荐角色 ====================
-function selectMealSlot(slotId) {
-  stopTapTimer();
+function handleSlotChange(slotId) {
   const nowCtx = getNowContext();
   const slot = MEAL_SLOTS.find((s) => s.id === slotId) || MEAL_SLOTS[1];
-  const stage1 = computeMealStageOne(nowCtx.dateStr, slot.id, MEAL_CHARACTERS.length);
-  const character = MEAL_CHARACTERS[stage1.characterIndex];
-
-  state = {
-    dateStr: stage1.dateStr,
-    slot,
-    seed1: stage1.seed1,
-    character,
-    lastShareText: '',
-  };
-
-  todayDateTextEl.textContent = stage1.dateStr;
-  applyCharacterTheme(character.accent);
+  state.dateStr = nowCtx.dateStr;
+  state.slot = slot;
+  todayDateTextEl.textContent = nowCtx.dateStr;
   renderSlotBar(slot.id);
-  renderPickStage(character, slot);
+
+  // 切换餐次时保留当前角色；若在结果页则按新餐次刷新该角色的落款与推荐，若在追问页则更新餐次提示
+  if (!viewResultEl.hidden && state.character && state.lastAnswerKey) {
+    finalizeMeal(state.lastAnswerKey, state.lastAnswerDisplay);
+  } else if (state.character) {
+    pickSlotLabelEl.textContent = `${slot.emoji} 本顿${slot.label}推荐人`;
+  }
+}
+
+// ==================== 设置当前角色并进入追问阶段 ====================
+function setActiveCharacter(character, { announce = false } = {}) {
+  stopTapTimer();
+  const nowCtx = getNowContext();
+  state.dateStr = nowCtx.dateStr;
+  state.character = character;
+  state.lastAnswerKey = '';
+  state.lastAnswerDisplay = '';
+  state.lastShareText = '';
+
+  todayDateTextEl.textContent = nowCtx.dateStr;
+  applyCharacterTheme(character.accent);
+  renderSlotBar(state.slot.id);
+  renderPickStage(character, state.slot);
   setView('pick');
+
+  if (announce) {
+    showToast(`已切换为 ${character.name} ✦`);
+  }
 }
 
 function renderPickStage(character, slot) {
-  pickCharImgEl.classList.remove('is-hop');
+  pickCharImgEl.classList.remove('is-enter', 'is-hop');
+  void pickCharImgEl.offsetWidth;
   pickCharImgEl.src = character.image;
   pickCharImgEl.alt = `${character.name} 立绘`;
+  pickCharImgEl.classList.add('is-enter');
 
   pickCharBandEl.textContent = character.band;
   pickCharNameEl.textContent = character.name;
-  pickSlotLabelEl.textContent = `${slot.emoji} 今日${slot.label}推荐人`;
+  pickSlotLabelEl.textContent = `${slot.emoji} 本顿${slot.label}推荐人`;
   pickGreetingEl.textContent = character.greeting;
   pickPromptEl.textContent = character.question.prompt;
 
@@ -194,21 +236,18 @@ function renderPickStage(character, slot) {
   pickTypeBadgeEl.textContent = `${meta.icon} ${meta.label}`;
 
   panelChoiceEl.classList.add('is-hidden');
-  panelTextEl.classList.add('is-hidden');
   panelTapEl.classList.add('is-hidden');
 
   const q = character.question;
-  if (q.type === 'choice') {
-    setupChoicePanel(q);
-  } else if (q.type === 'text') {
-    setupTextPanel(q);
-  } else if (q.type === 'tap') {
+  if (q.type === 'tap') {
     setupTapPanel(q);
+  } else {
+    setupChoicePanel(q);
   }
 }
 
 function hopHostSprite() {
-  pickCharImgEl.classList.remove('is-hop');
+  pickCharImgEl.classList.remove('is-enter', 'is-hop');
   void pickCharImgEl.offsetWidth;
   pickCharImgEl.classList.add('is-hop');
 }
@@ -221,7 +260,7 @@ pickSpriteStageEl.addEventListener('keydown', (e) => {
   }
 });
 
-// 形式 B：选项快选
+// ==================== 形式 B：极简选项快选 ====================
 function setupChoicePanel(q) {
   choiceListEl.innerHTML = '';
   const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -244,7 +283,7 @@ function setupChoicePanel(q) {
       });
       setTimeout(() => {
         finalizeMeal(opt, opt);
-      }, 220);
+      }, 210);
     });
     choiceListEl.appendChild(btn);
   });
@@ -252,36 +291,7 @@ function setupChoicePanel(q) {
   panelChoiceEl.classList.remove('is-hidden');
 }
 
-// 形式 A：一词定味
-function setupTextPanel(q) {
-  const maxLen = q.maxLength || 12;
-  answerTextInputEl.value = '';
-  answerTextInputEl.maxLength = maxLen;
-  answerTextInputEl.placeholder = q.placeholder || '随口写下一个想吃的词…';
-  answerCharCountEl.textContent = `0/${maxLen}`;
-  answerTextErrorEl.textContent = '';
-  panelTextEl.classList.remove('is-hidden');
-}
-
-answerTextInputEl.addEventListener('input', () => {
-  const maxLen = answerTextInputEl.maxLength || 12;
-  answerCharCountEl.textContent = `${answerTextInputEl.value.length}/${maxLen}`;
-  if (answerTextErrorEl.textContent) answerTextErrorEl.textContent = '';
-});
-
-panelTextEl.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const ans = answerTextInputEl.value.trim();
-  if (!ans) {
-    answerTextErrorEl.textContent = '写下一个字或词，或者点下方直接拍板哦 ✦';
-    triggerShake(answerTextInputEl);
-    answerTextInputEl.focus();
-    return;
-  }
-  finalizeMeal(ans, ans);
-});
-
-// 形式 C：3 秒快节奏点击拍板
+// ==================== 形式 C：3 秒快节奏点击拍板 ====================
 function setupTapPanel(q) {
   const durationSec = q.duration || 3;
   tapState = {
@@ -395,20 +405,29 @@ tapConfirmBtn.addEventListener('click', () => {
   finalizeMeal(label, label);
 });
 
-// 一键直接拍板（确定性固定心念键）
+// 一键直接拍板
 instantPickBtn.addEventListener('click', () => {
   stopTapTimer();
   finalizeMeal('全权交给TA拍板', '全权交给TA拍板');
 });
 
-// ==================== 阶段二：计算 seed2 并呈现拍板菜单与落款 ====================
+// ==================== 阶段二：确定性锁定菜单与契约落款 ====================
 function finalizeMeal(answerKey, answerDisplay) {
-  const { seed1, character, dateStr, slot } = state;
+  const { character, dateStr, slot } = state;
   if (!character) return;
 
-  const stage2 = computeMealStageTwo(seed1, character.id, answerKey, character.meals.length);
-  const dish = character.meals[stage2.dishIndex];
-  const sealCode = `#${stage2.seed2.toString(16).toUpperCase().padStart(8, '0')}`;
+  state.lastAnswerKey = answerKey;
+  state.lastAnswerDisplay = answerDisplay;
+
+  const result = computeMealResult(
+    dateStr,
+    slot.id,
+    character.id,
+    answerKey,
+    character.meals.length
+  );
+  const dish = character.meals[result.dishIndex];
+  const sealCode = `#${result.seed.toString(16).toUpperCase().padStart(8, '0')}`;
   const contractLine = `「由 ${character.name} 替你拍板 · 凭『${answerDisplay}』之念 · ${dateStr} ${slot.label}」`;
 
   resMealRibbonEl.textContent = `${slot.emoji} 今日${slot.label} · 拍板菜单`;
@@ -433,7 +452,17 @@ function finalizeMeal(answerKey, answerDisplay) {
   setView('result');
 }
 
+// ==================== 换个人问问 & 指定角色弹窗抽屉 ====================
+function handleSwitchRandom() {
+  const nextChar = pickRandomCharacter(state.character?.id || null);
+  setActiveCharacter(nextChar, { announce: true });
+}
+
+switchRandomBtn.addEventListener('click', handleSwitchRandom);
+resSwitchRandomBtn.addEventListener('click', handleSwitchRandom);
+
 repickBtn.addEventListener('click', () => {
+  if (!state.character) return;
   stopTapTimer();
   renderPickStage(state.character, state.slot);
   setView('pick');
@@ -457,6 +486,94 @@ copyBtn.addEventListener('click', async () => {
     showToast('已复制今日菜单与拍板凭证 ✦');
   } catch (_) {
     showToast('复制失败，请手动长按文字复制');
+  }
+});
+
+function renderBandTabs() {
+  pickerBandTabsEl.innerHTML = '';
+  for (const band of BAND_FILTERS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'tab';
+    const isActive = band.id === activeBandFilter;
+    btn.className = `picker-band-chip ${isActive ? 'is-active' : ''}`;
+    btn.setAttribute('aria-selected', String(isActive));
+    btn.textContent = band.label;
+    btn.addEventListener('click', () => {
+      activeBandFilter = band.id;
+      renderBandTabs();
+      renderPickerGrid();
+      pickerScrollBodyEl.scrollTop = 0;
+    });
+    pickerBandTabsEl.appendChild(btn);
+  }
+}
+
+function renderPickerGrid() {
+  pickerGridEl.innerHTML = '';
+  const list =
+    activeBandFilter === 'ALL'
+      ? MEAL_CHARACTERS
+      : MEAL_CHARACTERS.filter((c) => c.band === activeBandFilter);
+
+  const currentId = state.character?.id;
+
+  for (const ch of list) {
+    const isCurrent = ch.id === currentId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `picker-card ${isCurrent ? 'is-current' : ''}`;
+    btn.style.setProperty('--tile-accent', ch.accent || '#f27a9e');
+    btn.style.setProperty('--tile-accent-soft', hexToSoftRgba(ch.accent, 0.16));
+    btn.setAttribute('aria-label', `指定 ${ch.name}（${ch.band}）`);
+
+    btn.innerHTML = `
+      ${isCurrent ? '<span class="picker-check" aria-hidden="true">✓</span>' : ''}
+      <span class="picker-avatar-wrap">
+        <img class="picker-avatar" src="${ch.image}" alt="" loading="lazy" decoding="async" />
+      </span>
+      <span class="picker-name">${escapeHtml(ch.name)}</span>
+    `;
+
+    btn.addEventListener('click', () => {
+      closePickerModal();
+      setActiveCharacter(ch, { announce: true });
+    });
+
+    pickerGridEl.appendChild(btn);
+  }
+}
+
+function openPickerModal() {
+  stopTapTimer();
+  activeBandFilter = 'ALL';
+  renderBandTabs();
+  renderPickerGrid();
+  pickerModalEl.hidden = false;
+  document.body.classList.add('modal-open');
+
+  // 将当前选中角色滚入可视区
+  requestAnimationFrame(() => {
+    const currentCard = pickerGridEl.querySelector('.picker-card.is-current');
+    if (currentCard) {
+      currentCard.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  });
+}
+
+function closePickerModal() {
+  pickerModalEl.hidden = true;
+  document.body.classList.remove('modal-open');
+}
+
+openPickerBtn.addEventListener('click', openPickerModal);
+resOpenPickerBtn.addEventListener('click', openPickerModal);
+pickerCloseBtn.addEventListener('click', closePickerModal);
+pickerBackdropEl.addEventListener('click', closePickerModal);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !pickerModalEl.hidden) {
+    closePickerModal();
   }
 });
 
@@ -552,11 +669,15 @@ function initAmbientPetals() {
   rafId = requestAnimationFrame(frame);
 }
 
-// ==================== 启动 ====================
+// ==================== 启动：默认随机抽选 1 位角色开场 ====================
 function bootstrap() {
   const nowCtx = getNowContext();
   const initialSlotId = detectMealSlot(nowCtx.hour, nowCtx.minute);
-  selectMealSlot(initialSlotId);
+  state.dateStr = nowCtx.dateStr;
+  state.slot = MEAL_SLOTS.find((s) => s.id === initialSlotId) || MEAL_SLOTS[1];
+
+  const initialChar = pickRandomCharacter(null);
+  setActiveCharacter(initialChar);
   initAmbientPetals();
 }
 

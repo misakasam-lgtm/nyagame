@@ -51,10 +51,9 @@ export const MEAL_CHARACTERS_PART_1 = [
     accent: '#2c8ae6',
     greeting: '嗯……好像到饭点了呢。肚子饿了，一起去吃点实在的肉吧。',
     question: {
-      type: 'text',
-      prompt: '闭上眼睛想一秒——现在飘进你脑子里的第一个「香味」是什么？',
-      placeholder: '比如：烤肉香、黄油香、汤香…',
-      maxLength: 12,
+      type: 'choice',
+      prompt: '闭上眼睛想一秒——现在飘进你脑子里的第一个「香味」是哪一种？',
+      options: ['滋滋冒油的铁板烤肉香', '刚出锅的热米饭与酱汁香', '温热甜甜的红豆汤香', '酥脆现炸鸡块的香气'],
     },
     meals: [
       {
@@ -198,10 +197,9 @@ export const MEAL_CHARACTERS_PART_1 = [
     accent: '#e03e52',
     greeting: '……到饭点了啊。与其在这儿犹豫不决，不如干脆定下来直接去吃。',
     question: {
-      type: 'text',
-      prompt: '别想太复杂，随口说一个此刻最戳你的口感（比如酥、暖、甜、香）？',
-      placeholder: '写下一个口感词…',
-      maxLength: 10,
+      type: 'choice',
+      prompt: '别想太复杂，选一个此刻最戳你的口感吧：',
+      options: ['焦香干脆的炭火烤肉', '暖呼呼直率的热汤面', '安静惬意的简餐配微苦甜点', '分量扎实的大口盖饭'],
     },
     meals: [
       {
@@ -531,10 +529,9 @@ export const MEAL_CHARACTERS_PART_1 = [
     accent: '#6f6ea8',
     greeting: '那、那个……到吃饭的时间了呢……请让我轻声为你推荐一顿温柔暖胃的饭菜吧……',
     question: {
-      type: 'text',
-      prompt: '如果现在能安安静静坐下来吃一顿，你心里最想要的是「暖呼呼」还是「清清爽爽」的感觉呢？',
-      placeholder: '写下一个此刻想吃的关键词…',
-      maxLength: 12,
+      type: 'choice',
+      prompt: '如果现在能安安静静坐下来吃一顿，你更想要哪一种感觉呢……？',
+      options: ['温热香浓的奶油汤配面包', '柔和滑嫩的暖心盖饭', '清淡暖身的热汤乌冬面', '轻柔简餐配一杯热牛奶'],
     },
     meals: [
       {
@@ -608,10 +605,9 @@ export const MEAL_CHARACTERS_PART_1 = [
     accent: '#9c4ad8',
     greeting: '呵呵……我可爱的小猫，饥饿正是品尝佳肴最美的序章。今餐便由我为你择选吧。',
     question: {
-      type: 'text',
-      prompt: '噢，可爱的小猫啊，此刻哪种味道能令你心头微颤、觉得无比「哈卡奈」呢？',
-      placeholder: '写下一个令你心动的味道…',
-      maxLength: 12,
+      type: 'choice',
+      prompt: '噢，可爱的小猫啊，此刻哪种味觉剧目最令你觉得无比「哈卡奈」呢？',
+      options: ['直抵灵魂的热腾腾味噌汤定食', '华丽浓郁的红酒牛肉意面', '优雅绵密的香煎鸡排简餐', '隽永清雅的烤鱼茶泡饭'],
     },
     meals: [
       {

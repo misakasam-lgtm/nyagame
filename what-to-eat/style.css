@@ -46,13 +46,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button,
-input {
-  font-family: inherit;
-  color: inherit;
+body.modal-open {
+  overflow: hidden;
 }
 
 button {
+  font-family: inherit;
+  color: inherit;
   touch-action: manipulation;
 }
 
@@ -255,7 +255,7 @@ button {
   flex-direction: column;
   gap: 13px;
   flex: 1;
-  animation: stage-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: stage-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .stage-view[hidden] {
@@ -272,18 +272,18 @@ button {
   padding: 17px 15px;
 }
 
-/* ==================== 阶段一：锁定角色与快速互动 ==================== */
+/* ==================== 阶段一：当前角色与轻量切换按钮 ==================== */
 .host-header {
   display: grid;
-  grid-template-columns: minmax(112px, 38%) 1fr;
+  grid-template-columns: minmax(104px, 34%) 1fr;
   align-items: end;
-  gap: 12px;
-  padding: 2px 4px 0;
+  gap: 11px;
+  padding: 2px 2px 0;
 }
 
 .host-stage {
   position: relative;
-  height: clamp(158px, 25dvh, 218px);
+  height: clamp(154px, 24dvh, 212px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -297,8 +297,8 @@ button {
 .host-halo {
   position: absolute;
   bottom: 4px;
-  width: clamp(112px, 32vw, 150px);
-  height: clamp(112px, 32vw, 150px);
+  width: clamp(104px, 29vw, 144px);
+  height: clamp(104px, 29vw, 144px);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, var(--char-accent-soft) 60%, transparent 76%);
 }
@@ -313,9 +313,12 @@ button {
   object-fit: contain;
   filter: drop-shadow(0 10px 18px rgba(132, 86, 118, 0.17));
   transform-origin: center bottom;
+}
+
+.host-sprite.is-enter {
   animation:
-    sprite-entrance 0.52s cubic-bezier(0.22, 1, 0.36, 1) both,
-    sprite-float 3.5s ease-in-out 0.54s infinite;
+    sprite-entrance 0.46s cubic-bezier(0.22, 1, 0.36, 1) both,
+    sprite-float 3.5s ease-in-out 0.48s infinite;
 }
 
 .host-sprite.is-hop {
@@ -328,21 +331,21 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-bottom: 10px;
+  padding-bottom: 6px;
   min-width: 0;
 }
 
 .meta-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .band-badge,
 .type-badge {
   font-size: 11px;
   font-weight: 800;
-  padding: 3px 9px;
+  padding: 2.5px 8.5px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -360,21 +363,69 @@ button {
 }
 
 .host-name {
-  font-size: clamp(20px, 5.5vw, 24px);
+  font-size: clamp(20px, 5.4vw, 24px);
   font-weight: 900;
   color: var(--ink-main);
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 .slot-role-pill {
   align-self: flex-start;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--char-accent);
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(246, 206, 218, 0.85);
+  color: var(--ink-body);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(244, 212, 222, 0.8);
   border-radius: 999px;
-  padding: 3px 10px;
+  padding: 2px 9px;
+}
+
+/* 两个轻量克制的浅色小胶囊按钮 */
+.host-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  flex-wrap: nowrap;
+}
+
+.mini-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(236, 204, 218, 0.92);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink-body);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(154, 102, 138, 0.08);
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.mini-pill-btn:hover {
+  border-color: var(--char-accent);
+  color: var(--ink-main);
+}
+
+.mini-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.mini-pill-btn.is-accent {
+  background: linear-gradient(135deg, #ffffff 0%, var(--char-accent-soft) 100%);
+  border-color: rgba(242, 122, 158, 0.35);
+  color: var(--ink-main);
+}
+
+.mini-pill-icon {
+  color: var(--char-accent);
+  font-size: 12px;
+  line-height: 1;
 }
 
 .pick-card {
@@ -470,63 +521,6 @@ button {
 .choice-label {
   flex: 1;
   line-height: 1.38;
-}
-
-/* 形式 A：一词定味输入 */
-.text-input-wrap {
-  position: relative;
-}
-
-.eat-input {
-  width: 100%;
-  min-height: 48px;
-  padding: 11px 54px 11px 15px;
-  border-radius: 16px;
-  border: 2px solid rgba(242, 212, 222, 0.9);
-  background: rgba(255, 255, 255, 0.96);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink-main);
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.eat-input::placeholder {
-  color: #b49eb4;
-  font-weight: 500;
-}
-
-.eat-input:focus {
-  border-color: var(--char-accent);
-  box-shadow: 0 0 0 4px var(--char-accent-soft);
-}
-
-.eat-input.is-shake {
-  animation: input-shake 0.36s ease;
-  border-color: var(--vermilion);
-}
-
-.char-count {
-  position: absolute;
-  right: 13px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.form-error {
-  min-height: 18px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--vermilion);
-}
-
-.form-error:empty {
-  display: none;
 }
 
 /* 形式 C：3 秒快节奏点击 */
@@ -758,21 +752,38 @@ button {
 
 .secondary-btn {
   width: 100%;
-  min-height: 46px;
-  padding: 10px 18px;
+  min-height: 44px;
+  padding: 9px 14px;
   border-radius: 999px;
-  border: 2px solid rgba(242, 206, 218, 0.92);
-  background: rgba(255, 255, 255, 0.88);
+  border: 1.8px solid rgba(242, 206, 218, 0.92);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--ink-main);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+  transition: transform 0.15s ease, border-color 0.16s ease;
+}
+
+.secondary-btn:hover {
+  border-color: var(--char-accent);
 }
 
 .secondary-btn:active {
   transform: scale(0.97);
-  border-color: var(--char-accent);
+}
+
+.ghost-action-btn {
+  align-self: center;
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ==================== 阶段二：拍板菜单结果卡片 ==================== */
@@ -989,6 +1000,238 @@ button {
   gap: 10px;
 }
 
+.result-switch-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* ==================== 指定角色底部抽屉弹窗 ==================== */
+.picker-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.picker-modal[hidden] {
+  display: none;
+}
+
+.picker-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(56, 36, 68, 0.36);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: fade-in 0.2s ease both;
+}
+
+.picker-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  max-height: min(80dvh, 660px);
+  background: linear-gradient(180deg, #fffdf9 0%, #fff6fa 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -16px 40px rgba(72, 46, 88, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 600px) {
+  .picker-modal {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .picker-sheet {
+    border-radius: 26px;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    max-height: min(76dvh, 640px);
+  }
+}
+
+.picker-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(188, 160, 186, 0.45);
+  margin: 10px auto 4px;
+  flex: 0 0 auto;
+}
+
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 18px 10px;
+  flex: 0 0 auto;
+}
+
+.picker-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink-main);
+  line-height: 1.25;
+}
+
+.picker-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.picker-close-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(235, 206, 220, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-body);
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.picker-close-btn:active {
+  transform: scale(0.92);
+}
+
+.picker-band-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 16px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 0 0 auto;
+  border-bottom: 1px solid rgba(240, 218, 228, 0.7);
+}
+
+.picker-band-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.picker-band-chip {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(236, 212, 224, 0.85);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.picker-band-chip.is-active {
+  background: linear-gradient(100deg, #ff966c 0%, #ff76ab 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(255, 136, 156, 0.28);
+}
+
+.picker-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 12px 14px 18px;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.picker-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px 7px;
+  border-radius: 16px;
+  border: 1.8px solid rgba(242, 218, 228, 0.78);
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.picker-card:active {
+  transform: scale(0.95);
+}
+
+.picker-card.is-current {
+  border-color: var(--tile-accent, var(--char-accent));
+  background: linear-gradient(160deg, #ffffff 0%, var(--tile-accent-soft, var(--char-accent-soft)) 100%);
+  box-shadow: 0 6px 16px var(--tile-accent-soft, var(--char-accent-soft));
+}
+
+.picker-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--tile-accent, var(--char-accent));
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker-avatar-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, var(--tile-accent-soft, rgba(255, 224, 238, 0.45)) 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.picker-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
+}
+
+.picker-name {
+  width: 100%;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-main);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .page-footer {
   margin-top: auto;
   padding-top: 8px;
@@ -1012,7 +1255,7 @@ button {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 99;
+  z-index: 140;
   white-space: nowrap;
 }
 
@@ -1021,6 +1264,7 @@ button {
   transform: translateX(-50%) translateY(0);
 }
 
+/* ==================== 小屏手机精细调优 (360px ~ 390px) ==================== */
 @media (max-width: 390px) {
   .eat-shell {
     padding-left: 12px;
@@ -1034,8 +1278,13 @@ button {
   }
 
   .host-header {
-    grid-template-columns: 106px 1fr;
-    gap: 10px;
+    grid-template-columns: 98px 1fr;
+    gap: 9px;
+  }
+
+  .mini-pill-btn {
+    padding: 5.5px 8.5px;
+    font-size: 11.5px;
   }
 
   .res-host-block {
@@ -1047,8 +1296,24 @@ button {
   .tap-pad {
     min-height: 118px;
   }
+
+  .picker-grid {
+    gap: 8px 6px;
+  }
+
+  .picker-avatar-wrap {
+    width: 48px;
+    height: 48px;
+  }
 }
 
+@media (max-width: 345px) {
+  .picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==================== 动效 ==================== */
 @keyframes stage-enter {
   from {
     opacity: 0;
@@ -1074,7 +1339,7 @@ button {
 @keyframes sprite-entrance {
   0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.93);
+    transform: translateY(18px) scale(0.93);
   }
   65% {
     opacity: 1;
@@ -1111,19 +1376,6 @@ button {
   }
 }
 
-@keyframes input-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-6px);
-  }
-  65% {
-    transform: translateX(6px);
-  }
-}
-
 @keyframes burst-rise {
   0% {
     opacity: 1;
@@ -1143,6 +1395,26 @@ button {
   100% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(2.8);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

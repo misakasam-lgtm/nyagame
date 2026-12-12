@@ -98,37 +98,20 @@ export function detectMealSlot(hour, minute = 0) {
 }
 
 /**
- * 阶段一：结合今日日期与餐次计算 seed1，确定性锁定今日推荐角色
+ * 根据当前角色、当前餐次、用户本次回答/点击数与当天日期，确定性锁定最终推荐菜单
  * @param {string} dateStr
  * @param {string} mealSlotId
- * @param {number} characterCount
- */
-export function computeMealStageOne(dateStr, mealSlotId, characterCount) {
-  const payload = `nya-meal-v1::${dateStr}::${mealSlotId}`;
-  const seed1 = fnv1a32(payload);
-  const characterIndex = seed1 % characterCount;
-  return {
-    dateStr,
-    mealSlotId,
-    seed1,
-    characterIndex,
-  };
-}
-
-/**
- * 阶段二：结合 seed1、角色 ID 与用户互动心念计算 seed2，锁定菜单池中的最终推荐
- * @param {number} seed1
  * @param {string} characterId
  * @param {string} answerKey
  * @param {number} dishCount
  */
-export function computeMealStageTwo(seed1, characterId, answerKey, dishCount) {
+export function computeMealResult(dateStr, mealSlotId, characterId, answerKey, dishCount) {
   const normalizedAnswer = String(answerKey || '').trim();
-  const payload = `nya-dish-v1::${seed1}::${characterId}::${normalizedAnswer}`;
-  const seed2 = fnv1a32(payload);
-  const dishIndex = seed2 % dishCount;
+  const payload = `nya-dish-v2::${dateStr}::${mealSlotId}::${characterId}::${normalizedAnswer}`;
+  const seed = fnv1a32(payload);
+  const dishIndex = seed % dishCount;
   return {
-    seed2,
+    seed,
     dishIndex,
     normalizedAnswer,
   };

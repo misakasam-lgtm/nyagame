@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#fff9f2" />
   <title>今天吃啥 · NyaGame 猫猫游乐屋</title>
   <link rel="icon" href="../favicon.ico" />
-  <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
   <!-- 柔和暖色系氛围背景与轻量漂浮星瓣 -->
@@ -46,7 +46,7 @@
       <div id="meal-slot-bar" class="meal-slot-bar" role="tablist" aria-label="切换餐次"></div>
     </section>
 
-    <!-- ================= 阶段一：自动锁定今日推荐人 + 极简互动 ================= -->
+    <!-- ================= 阶段一：随机偶遇 / 自由换人 + 轻量互动 ================= -->
     <section id="view-pick" class="stage-view is-active" aria-label="今日选餐互动">
       <div class="host-header">
         <div class="host-stage" id="pick-sprite-stage" role="button" tabindex="0" aria-label="点击与推荐角色互动">
@@ -55,7 +55,7 @@
             id="pick-char-img"
             class="host-sprite"
             src=""
-            alt="今日推荐角色立绘"
+            alt="当前推荐角色立绘"
             decoding="async"
           />
         </div>
@@ -66,7 +66,19 @@
             <span class="type-badge" id="pick-type-badge"></span>
           </div>
           <h2 class="host-name" id="pick-char-name"></h2>
-          <p class="slot-role-pill" id="pick-slot-label">今日午餐推荐人</p>
+          <p class="slot-role-pill" id="pick-slot-label">🍱 本顿午餐推荐人</p>
+
+          <!-- 两个轻量克制的角色切换小胶囊 -->
+          <div class="host-actions">
+            <button type="button" id="switch-random-btn" class="mini-pill-btn">
+              <span class="mini-pill-icon" aria-hidden="true">↻</span>
+              <span>换个人问问</span>
+            </button>
+            <button type="button" id="open-picker-btn" class="mini-pill-btn is-accent">
+              <span class="mini-pill-icon" aria-hidden="true">✦</span>
+              <span>指定角色</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -78,27 +90,6 @@
         <div id="panel-choice" class="interaction-panel is-hidden" role="group" aria-label="快速选餐选项">
           <div id="choice-list" class="choice-list"></div>
         </div>
-
-        <!-- 形式 A：一词定味 -->
-        <form id="panel-text" class="interaction-panel is-hidden" novalidate>
-          <div class="text-input-wrap">
-            <input
-              id="answer-text-input"
-              class="eat-input"
-              type="text"
-              maxlength="12"
-              autocomplete="off"
-              enterkeyhint="done"
-              placeholder="随口写下一个想吃的词…"
-            />
-            <span id="answer-char-count" class="char-count">0/12</span>
-          </div>
-          <p id="answer-text-error" class="form-error" role="alert" aria-live="polite"></p>
-          <button type="submit" class="primary-btn">
-            <span>就按这个心念拍板</span>
-            <span class="btn-spark">✦</span>
-          </button>
-        </form>
 
         <!-- 形式 C：3 秒快节奏点击拍板 -->
         <div id="panel-tap" class="interaction-panel is-hidden">
@@ -196,8 +187,18 @@
           <span>换个念头重选一次</span>
           <span class="btn-spark">↻</span>
         </button>
-        <button type="button" id="copy-btn" class="secondary-btn">
-          <span>复制今日菜单</span>
+
+        <div class="result-switch-row">
+          <button type="button" id="res-switch-random-btn" class="secondary-btn">
+            <span>↻ 换个人问问</span>
+          </button>
+          <button type="button" id="res-open-picker-btn" class="secondary-btn">
+            <span>✦ 指定角色</span>
+          </button>
+        </div>
+
+        <button type="button" id="copy-btn" class="ghost-action-btn">
+          <span>复制今日菜单与落款</span>
         </button>
       </div>
     </section>
@@ -207,8 +208,40 @@
     </footer>
   </main>
 
+  <!-- ================= 指定角色底部抽屉弹窗（41 位全量） ================= -->
+  <div
+    id="char-picker-modal"
+    class="picker-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="picker-modal-title"
+    hidden
+  >
+    <div id="picker-backdrop" class="picker-backdrop"></div>
+    <div class="picker-sheet">
+      <div class="picker-handle" aria-hidden="true"></div>
+      <div class="picker-header">
+        <div>
+          <h3 id="picker-modal-title" class="picker-title">指定推荐角色</h3>
+          <p class="picker-sub">点击任意一位成员，马上由她来替你拍板 ♪</p>
+        </div>
+        <button type="button" id="picker-close-btn" class="picker-close-btn" aria-label="关闭角色列表">
+          ✕
+        </button>
+      </div>
+
+      <!-- 乐队快捷筛选条 -->
+      <div id="picker-band-tabs" class="picker-band-tabs" role="tablist" aria-label="按乐队筛选"></div>
+
+      <!-- 内部滚动 4 列角色头像网格 -->
+      <div id="picker-scroll-body" class="picker-scroll-body">
+        <div id="picker-grid" class="picker-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=1"></script>
+  <script type="module" src="./js/app.js?v=2"></script>
 </body>
 </html>

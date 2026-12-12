@@ -159,10 +159,9 @@ export const MEAL_CHARACTERS_PART_2 = [
     accent: '#3e9c8c',
     greeting: '浪费时间在选餐上效率太低。既然交给我了，便选一顿清爽、克制且合理的餐食吧。',
     question: {
-      type: 'text',
-      prompt: '用最简短的一个词告诉我，你此刻的饥饿程度或想吃的温度。',
-      placeholder: '比如：微饿、很饿、想喝热汤…',
-      maxLength: 10,
+      type: 'choice',
+      prompt: '从效率与体感出发，选择最符合你此刻状态的一项：',
+      options: ['微饿，想要清爽无负担', '想喝一碗干净暖胃的热汤', '需要均衡扎实的清淡定食', '清淡简餐配一点温和甜汤'],
     },
     meals: [
       {
@@ -386,10 +385,9 @@ export const MEAL_CHARACTERS_PART_2 = [
     accent: '#5a8ec8',
     greeting: '那、那个……肚子饿了吗？如果不知道吃什么的话，可以让我陪你一起慢慢选吗……？',
     question: {
-      type: 'text',
-      prompt: '现在你看着窗外或桌角，第一个蹦出来的感觉是温暖、安静，还是有点累呢？',
-      placeholder: '轻声写下一个此刻的感觉…',
-      maxLength: 12,
+      type: 'choice',
+      prompt: '现在看着窗外或桌角，你心里更想要哪一种温暖呢……？',
+      options: ['朴素安心的手握饭团配热汤', '撒满海苔的家常拌饭', '像雨伞一样轻柔的热茶泡饭', '冒着白气的软乎乎热汤面'],
     },
     meals: [
       {
@@ -645,10 +643,9 @@ export const MEAL_CHARACTERS_PART_2 = [
     accent: '#d89e38',
     greeting: '你好呀，辛苦了。就算再忙也别忘记好好吃饭哦，让我为你挑一顿让人安心的味道吧。',
     question: {
-      type: 'text',
-      prompt: '凭直觉写下一个此刻让你觉得温柔或安心的词，我来帮你配一顿最合拍的饭。',
-      placeholder: '比如：海风、暖灯、微风…',
-      maxLength: 12,
+      type: 'choice',
+      prompt: '选一种此刻最让你觉得温柔安心的画面，我来帮你配一顿最合拍的饭吧：',
+      options: ['像吹着海风一样清爽的素面', '温柔踏实的照烧烤鱼定食', '安神暖胃的清淡茶泡饭', '带着清香的简约海鲜意面'],
     },
     meals: [
       {
