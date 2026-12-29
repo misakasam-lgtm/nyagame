@@ -1,12 +1,13 @@
 /**
- * 角色总库（严格 41 位，1:1 绑定「元祖」目录全量角色素材）
+ * 角色总库（严格 51 位，1:1 绑定「元祖」目录全量 10 支乐队角色素材）
  * 与五星运势档位配置
  */
 
 import { CHARACTERS_PART_1 } from './characters-part1.js?v=6';
 import { CHARACTERS_PART_2 } from './characters-part2.js?v=6';
+import { CHARACTERS_PART_3 } from './characters-part3.js?v=1';
 
-export const CHARACTERS = [...CHARACTERS_PART_1, ...CHARACTERS_PART_2];
+export const CHARACTERS = [...CHARACTERS_PART_1, ...CHARACTERS_PART_2, ...CHARACTERS_PART_3];
 
 export const STAR_TIERS = {
   1: {

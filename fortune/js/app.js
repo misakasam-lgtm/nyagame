@@ -1,4 +1,4 @@
-import { CHARACTERS, STAR_TIERS, QUESTION_TYPE_META } from './characters.js?v=6';
+import { CHARACTERS, STAR_TIERS, QUESTION_TYPE_META } from './characters.js?v=7';
 import { computeStageOne, computeStageTwo, getTodayDateString } from './hash.js';
 
 // ==================== DOM 引用 ====================

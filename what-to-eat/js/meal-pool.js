@@ -179,14 +179,14 @@ export const COMMON_MEALS = [
     title: '暖胃生滚瘦肉粥配点心',
     tag: '温润养胃',
     hook: '绵密熬透的热粥配两样热乎小点心，温柔安抚略显疲惫的胃',
-    tags: [],
+    tags: ['bland'],
   },
   {
     id: 'guandongzhu',
     title: '热气腾腾便利店关东煮配饭团',
     tag: '省心快手',
     hook: '吸饱高汤的萝卜豆腐和肉串配一个扎实饭团，暖手又省事',
-    tags: ['konjac'],
+    tags: ['konjac', 'tofu'],
   },
   {
     id: 'yangzhou_fried_rice',
@@ -618,6 +618,100 @@ export const CHARACTER_PROFILES = {
       '喵梦亲拍板——这顿必须冲{dish}♪ {hook}，绝对稳上今日好心情热搜榜一！',
       '决定了就是{dish}！{hook}，凡人努力打拼不就是为了痛快吃顿爽的嘛，赶紧冲鸭♪',
       '这波流量给到{dish}♪ {hook}，快去趁热炫完，保证瞬间满血复活！',
+    ],
+  },
+
+  // ---------------- Pastel*Palettes (5) ----------------
+  pp_aya: {
+    dislikedTags: ['octopus'],
+    promptLead: '修哇修哇！凭第一直觉快选一个吧——',
+    voiceTemplates: [
+      '为圆滚滚的小山添上色彩——这顿就去吃{dish}吧！{hook}，彩也会陪你一起元气满满加油的！',
+      '哇啊！决定是{dish}啦♪ {hook}，吃完肯定像站上闪耀舞台一样开心！',
+      '选好啦——{dish}！{hook}，快趁热去吃吧，别忘了拍张美美的照片哦！',
+    ],
+  },
+  pp_hina: {
+    dislikedTags: ['tofu', 'bland'],
+    promptLead: '噜噜～♪ 凭你最直觉的想法选一个吧——',
+    voiceTemplates: [
+      '噜噜～♪ 这顿必须选{dish}呀！{hook}，听起来超——有意思的，吃下去肯定超噜噜！',
+      '哇啊，就是{dish}啦！{hook}，快去趁热吃掉，感觉整个人都要飞起来咯♪',
+      '决定啦——{dish}！{hook}，吃得开心最重要啦，噜噜♪',
+    ],
+  },
+  pp_chisato: {
+    dislikedTags: ['natto'],
+    promptLead: '呵呵，别想太复杂，凭直觉选一项吧——',
+    voiceTemplates: [
+      '呵呵，那么今日此餐便定为{dish}吧。{hook}，优雅从容地享用完，状态自然会焕然一新呢。',
+      '我为你挑选了{dish}哦。{hook}，既稳妥又舒心，算是我给你的特别建议啦。',
+      '决定是{dish}呢。{hook}，忙碌之余也请务必好好照顾自己哦。',
+    ],
+  },
+  pp_maya: {
+    dislikedTags: ['fine_dining'],
+    promptLead: '呼嘿嘿……请放松凭直觉选择一项吧——',
+    voiceTemplates: [
+      '呼嘿嘿……为您拍板{dish}哦！{hook}，轻松自在又特别管饱，完全不用拘束呢！',
+      '那个，我觉得{dish}的平衡感简直完美！{hook}，请放心趁热享用吧！',
+      '决定是{dish}啦，呼嘿嘿！{hook}，吃饱之后节奏肯定会更稳哦！',
+    ],
+  },
+  pp_eve: {
+    dislikedTags: ['pickles'],
+    promptLead: '请怀着诚挚之心凭直觉选择一项吧——',
+    voiceTemplates: [
+      '武士道！今日之选正是{dish}！{hook}，怀着感恩之心认真吃完，一定会充满无穷力量！',
+      '我诚挚为您推荐{dish}！{hook}，这份扎实的美味真是太有武士道精神了！',
+      '决定啦——{dish}！{hook}，请务必趁热细细品尝哦！',
+    ],
+  },
+
+  // ---------------- 梦限大MewType (5) ----------------
+  yumemita_arale: {
+    dislikedTags: [],
+    promptLead: '大家别犹豫，凭直觉弹幕秒选一个——',
+    voiceTemplates: [
+      '直播间高票拍板——这顿冲{dish}！！{hook}，吃完保证立马满血复活继续大声歌唱！',
+      '哇啊！就是{dish}啦！{hook}，热腾腾吃下去，今天的烦恼肯定全飞走！',
+      '决定啦，安排{dish}！{hook}，快去趁热炫完，顺便配首喜欢的歌超惬意！',
+    ],
+  },
+  yumemita_nonoka: {
+    dislikedTags: [],
+    promptLead: '诶嘿嘿，放轻松凭直觉选一个呀♪ ',
+    voiceTemplates: [
+      '诶嘿嘿，野乃花帮你抽到{dish}啦♪ {hook}，热乎乎吃下去肯定超开心的！',
+      '就吃{dish}怎么样呀？{hook}，吃完感觉就像和大家一起赢了桌游一样幸福呢♪',
+      '好耶，拍板{dish}！{hook}，好好吃饱才有力气享受闪亮的今天哦♪',
+    ],
+  },
+  yumemita_ritsu: {
+    dislikedTags: ['sweet_light', 'sweet', 'fruit'],
+    promptLead: '请按你的真实直觉冷静选择一项——',
+    voiceTemplates: [
+      '客观判断，这顿选择{dish}最稳妥。{hook}，分量扎实、咸香解乏，能稳稳托住接下来的节奏。',
+      '决定为{dish}。{hook}，实打实吃饱这一顿，比什么都管用。',
+      '就选{dish}吧。{hook}，干脆利落去吃完，体力很快就能回满。',
+    ],
+  },
+  yumemita_miyako: {
+    dislikedTags: [],
+    promptLead: '放轻松，顺着此刻的灵感选一个吧——',
+    voiceTemplates: [
+      '为你画下了今日菜单——{dish}哦。{hook}，温柔填饱肚子，灵感与元气都会悄悄回来的呢。',
+      '这顿试试{dish}怎么样呀？{hook}，就像完成一页得意分镜之后的奖励一样让人开心呢。',
+      '决定是{dish}啦。{hook}，辛苦忙碌的同时，也请好好享受这一餐的片刻留白吧。',
+    ],
+  },
+  yumemita_yuno: {
+    dislikedTags: [],
+    promptLead: '嘛，别费劲思考了，凭省电直觉选一个——',
+    voiceTemplates: [
+      '行吧，拍板{dish}。{hook}，省事、好吃又不踩雷，吃完正好回去打游戏摸鱼。',
+      '调音完毕，这顿就选{dish}啦。{hook}，快速回血效率最高，快去吃吧。',
+      '决定是{dish}哦。{hook}，不用纠结了，直接下单或出门买一份就搞定。',
     ],
   },
 };

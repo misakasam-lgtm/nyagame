@@ -1,6 +1,6 @@
-import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=5';
-import { buildSafeMealPool } from './meal-pool.js?v=1';
-import { getQuestionsForCharacter } from './question-pool.js?v=1';
+import { MEAL_CHARACTERS, MEAL_SLOTS, INTERACTION_META } from './meals.js?v=6';
+import { buildSafeMealPool } from './meal-pool.js?v=2';
+import { getQuestionsForCharacter } from './question-pool.js?v=2';
 import { getNowContext, detectMealSlot, resolveMealFromPool } from './hash.js?v=3';
 
 // ==================== DOM 引用 ====================
@@ -71,12 +71,14 @@ const BAND_FILTERS = [
   { id: 'ALL', label: '全部' },
   { id: "Poppin'Party", label: 'PoPiPa' },
   { id: 'Afterglow', label: 'Afterglow' },
+  { id: 'Pastel*Palettes', label: 'PasuPare' },
   { id: 'Roselia', label: 'Roselia' },
   { id: 'Hello, Happy World!', label: 'HHW' },
   { id: 'Morfonica', label: 'Morfonica' },
   { id: 'RAISE A SUILEN', label: 'RAS' },
   { id: 'MyGO!!!!!', label: 'MyGO!!!!!' },
   { id: 'Ave Mujica', label: 'Ave Mujica' },
+  { id: '梦限大MewType', label: '梦限大' },
 ];
 
 // ==================== 运行状态与缓存 ====================

@@ -6,7 +6,7 @@
  * 2. 所有题目与选项严格保持「非食物、零剧透」，只负责采集此刻心境与直觉盐值。
  */
 
-import { CHARACTER_PROFILES } from './meal-pool.js?v=1';
+import { CHARACTER_PROFILES } from './meal-pool.js?v=2';
 
 export const SHARED_QUESTIONS = [
   {
